@@ -79,9 +79,8 @@ Multi-row deletion supports Undo/Redo. Undo restores all rows deleted by the tra
 ### Rename a Row
 
 1. Select the target row.
-2. Focus the **Row Name** cell.
-3. Press **F2**.
-4. Enter a unique row name and confirm.
+2. Click into the **Row Name** cell.
+3. Enter a unique row name and confirm.
 
 Row names must remain unique.
 
@@ -117,7 +116,6 @@ Modified DataTables are marked dirty. Changes are not automatically saved. Save 
 | Ctrl+N | Add Row |
 | Ctrl+D | Duplicate selected row or rows |
 | Delete | Delete selected row or rows |
-| F2 | Rename the selected Row Name |
 | Ctrl+C | Copy active cell value |
 | Ctrl+V | Paste to selected rows in the active column |
 | Ctrl+Z | Undo |

@@ -21,7 +21,7 @@ DataTable Pro Editor provides a project-wide Unreal Engine panel for browsing, e
 - Control individual column visibility, restore all columns, reset the layout, and keep a separate layout for each DataTable.
 - Compare compatible DataTables with Added, Modified, Removed, and Unchanged results plus field-level differences.
 - Export the complete loaded DataTable to CSV, copy an individual row as CSV, and export Diff results to CSV or JSON.
-- Use keyboard navigation and clipboard workflows including **Ctrl+F**, **F3**, **Shift+F3**, **Ctrl+G**, **F2**, **Ctrl+C**, **Ctrl+V**, **Ctrl+Z**, and **Ctrl+Y**.
+- Use keyboard navigation and clipboard workflows including **Ctrl+F**, **F3**, **Shift+F3**, **Ctrl+G**, **Ctrl+C**, **Ctrl+V**, **Ctrl+Z**, and **Ctrl+Y**.
 
 Complex values use compact table previews. The plugin does not claim support for every Unreal Engine property type.
 

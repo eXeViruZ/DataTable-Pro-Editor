@@ -27,7 +27,7 @@ Version 1.1.0 expands DataTable Pro Editor with complex property editing, multi-
 
 ### Improved
 
-- Improved row workflows with keyboard shortcuts for add, duplicate, delete, rename, copy, paste, Undo, Redo, Find, navigation, and standard Unreal Engine saving.
+- Improved row workflows with keyboard shortcuts for add, duplicate, delete, copy, paste, Undo, Redo, Find, navigation, and standard Unreal Engine saving.
 - Improved Diff-to-Browse navigation by returning to the corresponding row from a Diff result.
 - Improved complex-property readability through compact previews while keeping editing in the built-in property editor.
 
