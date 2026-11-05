@@ -16,7 +16,15 @@ The following property groups are edited directly in the table:
 | Boolean | Checkbox |
 | Enum | Enum selection control |
 
+Text cells that carry a localization identity are protected; see [Localized Text Is Protected](#localized-text-is-protected) below.
+
 Integer columns display integer values without unnecessary decimal places. Float and Double columns retain decimal formatting. `int64` and `uint64` columns use the `int64` type badge. Full signed `int64` boundary values were tested through editing, saving, and reloading.
+
+### Localized Text Is Protected
+
+A Text cell can carry a localization identity: a namespace and key, a string-table reference, or generated text. Replacing such a value with plain text would remove that identity. In version 1.2.0, DataTable Pro Editor therefore refuses the inline edit of these cells. A message explains that the cell has a localization identity this editor cannot preserve, and the original value is kept.
+
+Simple text, empty text, and culture-invariant text remain editable. To change localized text, edit it in its localization source, for example the string table.
 
 ### Built-in Property Editor
 

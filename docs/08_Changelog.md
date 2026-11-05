@@ -1,6 +1,65 @@
 # DataTable Pro Editor Changelog
 
-This page records the public version history. Version 1.1.0 is compared with the immediately previous public version, 1.0.1.
+This page records the public version history.
+
+## 1.2.0 — 2026-11-04
+
+**Engine:** Unreal Engine 5.8
+**Release Type:** Minor Release
+**Previous Public Version:** 1.1.1
+
+### Release Summary
+
+Version 1.2.0 adds typed column filters, safe bulk numeric operations, export of filtered rows, and quick numeric statistics for faster, safer work in large DataTables.
+
+### Added
+
+- Added typed column filters: numeric (including exact 64-bit integers and `between` ranges), text (`contains`, `equals`, optional Match case), Boolean, and enum filters per column. Filters combine with Browse search, show as removable chips, and can be cleared with **Clear All**.
+- Added **Bulk Edit**: **Set**, **Add**, **Subtract**, or **Multiply** a numeric column for the selected, filtered, or all rows, with a preview before **Apply**. Overflow rejects the whole operation, and one Undo reverts it.
+- Added **Export Filtered**: export only the rows that match the current search and filters to CSV.
+- Added quick numeric statistics (**Statistics**): Count, Min, Max, Sum, and Average for the current results.
+
+### Improved
+
+- **Replace All** now opens a preview of every matching cell and applies only when all of them are valid, as one Undo step.
+- Column widths and visibility are now kept per DataTable across editor sessions.
+- `int64` and `uint64` values are edited as exact whole numbers.
+
+### Changed
+
+- Inline edits of Text cells that carry a localization namespace/key, a string-table reference, or generated text are refused with a message. The original value is kept.
+
+### Compatibility
+
+- Version 1.2.0 requires Unreal Engine 5.8. For Unreal Engine 5.7, version 1.1.1 remains available.
+- Built and tested on Win64 with Unreal Engine 5.8.4. Mac and Linux are declared in the plugin descriptor but have not been independently tested.
+- Editor-only C++ plugin with no runtime gameplay dependency.
+
+### Documentation
+
+- Updated README, installation, Quick Start, row editing, search, export, settings, troubleshooting, navigation, and version history for v1.2.0. Added the page [Column Filters, Bulk Edit, Filtered Export, and Statistics](10_Filters_Bulk_Edit_And_Statistics.md).
+
+## 1.1.1
+
+**Engine:** Unreal Engine 5.7 and Unreal Engine 5.8
+**Release Type:** Maintenance Release
+**Previous Public Version:** 1.1.0
+
+### Compatibility
+
+- Full v1.1 feature support for Unreal Engine 5.7 alongside Unreal Engine 5.8.
+
+### Improved
+
+- Improved keyboard navigation between table cells, including same-column Up and Down movement.
+- Improved stability and consistency for cell editing, clipboard workflows, and Undo/Redo.
+- Improved multi-row editing and active-cell behavior.
+
+### Fixed
+
+- Fixed row duplication cases where complex property values could be lost.
+- Fixed String and Name editing cases that could store unintended quotation marks.
+- Added safe validation for oversized Name values to prevent invalid edits.
 
 ## 1.1.0
 

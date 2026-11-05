@@ -20,13 +20,15 @@ Lower values show the warning for smaller DataTables. This setting does not bloc
 - `false` — Diff export defaults to CSV
 - `true` — Diff export defaults to JSON
 
-This setting applies only to Diff export. The complete loaded DataTable exports to CSV, and an individual row can be copied as CSV.
+This setting applies only to Diff export. The complete loaded DataTable and the filtered rows export to CSV, and an individual row can be copied as CSV.
 
 ## Column Layout Persistence
 
 Column visibility and layout choices are stored per DataTable through the editor configuration used by the plugin.
 
 Use **Show All** or **Reset Layout** in Browse when a saved layout no longer matches the preferred view. The **Row Name** column remains visible.
+
+Column widths are also part of the saved layout. Typed column filters are not saved; they are not part of the layout or of any setting.
 
 ## Saving Settings
 
@@ -38,4 +40,4 @@ Project Settings are persisted through Unreal Engine's configuration workflow. T
 - [Search, Find and Replace, Columns, and Navigation](04_Search_Filter_Sort.md)
 - [Exports and Clipboard Data](06_Export.md)
 
-Previous: [Exports and Clipboard Data](06_Export.md) · [Documentation Index](INDEX.md) · Next: [Changelog](08_Changelog.md)
+Previous: [Column Filters, Bulk Edit, Filtered Export, and Statistics](10_Filters_Bulk_Edit_And_Statistics.md) · [Documentation Index](INDEX.md) · Next: [Changelog](08_Changelog.md)

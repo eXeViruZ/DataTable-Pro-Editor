@@ -6,9 +6,7 @@ This page leads a new user from opening DataTable Pro Editor to editing and savi
 
 ### 1. Open DataTable Pro Editor
 
-Open:
-
-`Window → DataTable Pro`
+Click the **DataTable Pro** button in the Unreal Editor toolbar.
 
 The dockable DataTable Pro panel opens with the project DataTable browser.
 
@@ -50,7 +48,16 @@ The selected-row counter updates with the current selection.
 
 The value is applied to the active data column for the selected rows. The operation participates in Unreal Engine Undo/Redo transactions.
 
-### 7. Save the DataTable
+### 7. Try Filters, Statistics, Bulk Edit, and Export Filtered
+
+1. Open the drop-down arrow in a column header and apply a filter, for example a number `>=` a value.
+2. Select **Statistics** to see Count, Min, Max, Sum, and Average of a numeric column for the filtered rows.
+3. Select **Bulk Edit** to change a numeric column for the selected, filtered, or all rows. A preview is shown before **Apply**, and **Ctrl+Z** undoes the whole change.
+4. Select **Export Filtered** to save the filtered rows as CSV.
+
+See [Column Filters, Bulk Edit, Filtered Export, and Statistics](10_Filters_Bulk_Edit_And_Statistics.md) for details.
+
+### 8. Save the DataTable
 
 Save through Unreal Engine's normal workflow, for example with **Ctrl+S** or the editor's standard save commands.
 
@@ -58,7 +65,7 @@ Save through Unreal Engine's normal workflow, for example with **Ctrl+S** or the
 
 The project browser provides a project-wide list of DataTable assets. Select an entry to load it into Browse.
 
-Use the browser search field to narrow the asset list by name. The large-table warning appears when the loaded row count exceeds the configured threshold.
+Use the browser search field (**Search DataTables...**) to narrow the asset list by name. The large-table warning appears when the loaded row count exceeds the configured threshold.
 
 ## Browse and Diff Modes
 

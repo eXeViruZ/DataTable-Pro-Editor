@@ -7,6 +7,7 @@ DataTable Pro Editor provides different output formats depending on whether the 
 | Source | CSV | JSON | Destination |
 |---|---:|---:|---|
 | Complete loaded DataTable | Yes | No | File |
+| Filtered rows (current search and column filters) | Yes | No | File |
 | Individual row | Yes | No | Clipboard through **Copy Row as CSV** |
 | Diff results | Yes | Yes | File |
 
@@ -17,7 +18,15 @@ DataTable Pro Editor provides different output formats depending on whether the 
 3. Choose a file name and location.
 4. Save the CSV file.
 
-The export includes the complete loaded DataTable. A complete DataTable JSON export is not available.
+The export includes all rows of the loaded DataTable, regardless of search or filters. A complete DataTable JSON export is not available.
+
+## Export Filtered Rows
+
+1. Apply a search and/or column filters in **Browse** mode.
+2. Select **Export Filtered**.
+3. Choose a file name and location (default name `<TableName>_filtered.csv`).
+
+Only the rows currently shown are written, in the order shown. **Export Filtered** is available only while a search or column filter is active; use **Export CSV** to export all rows. If no row matches, nothing is exported. See [Column Filters, Bulk Edit, Filtered Export, and Statistics](10_Filters_Bulk_Edit_And_Statistics.md).
 
 ## Copy an Individual Row as CSV
 
@@ -26,7 +35,7 @@ The export includes the complete loaded DataTable. A complete DataTable JSON exp
 3. Choose **Copy Row as CSV**.
 4. Paste the clipboard content into the target application.
 
-Individual-row JSON output is not available.
+Individual-row JSON output is not available. JSON is available only for Diff results.
 
 ## Copy Row Name or Cell Value
 
@@ -67,4 +76,4 @@ This setting applies to Diff export. It does not add JSON export for the complet
 
 See [Troubleshooting, FAQ, and Limitations](09_Troubleshooting_And_FAQ.md) when paste is rejected.
 
-Previous: [DataTable Diff](05_Diff.md) · [Documentation Index](INDEX.md) · Next: [Project Settings](07_Settings.md)
+Previous: [DataTable Diff](05_Diff.md) · [Documentation Index](INDEX.md) · Next: [Column Filters, Bulk Edit, Filtered Export, and Statistics](10_Filters_Bulk_Edit_And_Statistics.md)

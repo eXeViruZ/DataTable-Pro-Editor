@@ -1,17 +1,17 @@
 # Installation
 
-This page explains how to install and enable DataTable Pro Editor v1.1.0 for Unreal Engine 5.8.
+This page explains how to install and enable DataTable Pro Editor v1.2.0 for Unreal Engine 5.8.
 
 ## Requirements
 
 - Unreal Engine 5.8
 - A project that uses Unreal Engine DataTables
-- Win64, Linux, or Mac editor
+- Windows (Win64) editor. Version 1.2.0 was built and tested on Win64 with Unreal Engine 5.8.4. Mac and Linux are declared in the plugin descriptor but have not been independently tested.
 - No runtime setup
 - No Blueprint modification
 - No external third-party dependency
 
-DataTable Pro Editor v1.1.0 is distributed as an Unreal Engine 5.8 package. Older UE 5.7-compatible releases do not include the v1.1.0 features described in this documentation.
+DataTable Pro Editor v1.2.0 is distributed as an Unreal Engine 5.8 package. For Unreal Engine 5.7, version 1.1.1 remains available; it does not include the features described in this documentation.
 
 ## Install from Fab
 
@@ -38,9 +38,7 @@ No game module, Actor, Component, Blueprint, input mapping, or Project Settings 
 
 ## Open the Editor
 
-Open the dockable panel from:
-
-`Window → DataTable Pro`
+Open the dockable panel with the **DataTable Pro** button in the Unreal Editor toolbar (tooltip: *Open the DataTable Pro Editor*).
 
 The panel can be docked like other Unreal Editor tabs.
 
@@ -48,7 +46,7 @@ The panel can be docked like other Unreal Editor tabs.
 
 The installation is successful when:
 
-- **Window → DataTable Pro** is available.
+- The **DataTable Pro** toolbar button is available.
 - The DataTable Pro panel opens without a plugin load error.
 - The project browser lists DataTable assets from the project.
 
@@ -60,7 +58,7 @@ The installation is successful when:
 4. Confirm that the plugin is enabled.
 5. Review the [Changelog](08_Changelog.md) for version-specific behavior.
 
-Do not use the UE 5.7 package when following the v1.1.0 documentation.
+Do not use the UE 5.7 package when following this documentation. Updating from an earlier version does not require any project setup; existing DataTables are not modified by the update.
 
 ## Remove the Plugin
 

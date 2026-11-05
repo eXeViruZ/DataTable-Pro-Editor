@@ -9,6 +9,8 @@ The Browse search field filters the displayed rows as you type.
 - Search across **All Columns** or choose a specific column.
 - Clear the search field to restore the full displayed result set.
 - Filtering changes what is displayed; it does not remove rows from the loaded DataTable.
+- Search can be combined with typed column filters from the column header drop-down arrows. A row is shown only when it matches the search and all active column filters. See [Column Filters, Bulk Edit, Filtered Export, and Statistics](10_Filters_Bulk_Edit_And_Statistics.md).
+- Column filters are not saved with the column layout.
 
 ## Find and Replace
 
@@ -64,7 +66,7 @@ Use **Refresh** to reload the current DataTable view when external changes are n
 
 Browse displays:
 
-- the number of rows currently displayed after search or filtering
+- the number of rows currently displayed after search or column filters, shown as `N of M` while a filter is active
 - the number of currently selected rows
 
 Use these counters to verify the target scope before multi-row duplication, deletion, or paste.
