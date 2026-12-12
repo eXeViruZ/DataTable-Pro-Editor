@@ -1,8 +1,8 @@
 # Column Filters, Bulk Edit, Filtered Export, and Statistics
 
-Version 1.2.0 adds four workflows for working with large DataTables: typed column filters, safe bulk numeric editing, export of filtered rows, and quick numeric statistics. They are available in **Browse** mode and work together: filter the table, check the numbers, change or export exactly those rows.
+This page covers four workflows for working with large DataTables: typed column filters, safe bulk numeric editing, export of filtered rows, and quick numeric statistics. They were added in version 1.2.0 and are available in **Browse** on Unreal Engine 5.7 and 5.8. They work together: filter the table, check the numbers, change or export exactly those rows.
 
-None of these workflows adds a keyboard shortcut. Use the toolbar buttons and dialogs described below.
+None of these workflows adds a keyboard shortcut. Use the toolbar buttons and dialogs described below. For pasting, filling, or clearing many cells of any type, see [Spreadsheet Editing](11_Spreadsheet_Editing.md).
 
 ## Typed Column Filters
 
@@ -42,7 +42,7 @@ You can have one active filter per column and filters on several columns at the 
 - Select **Clear All** to remove all column filters. **Clear All** does not change the Browse search text.
 - Clear the search field separately to remove the text search.
 
-The row counter shows how many rows match, for example `12 of 480`. If nothing matches, the table shows **No rows match the current filters.**
+The row counter in the status bar below the grid shows how many rows match, for example `12 of 480 shown`. If nothing matches, the table shows **No rows match the current filters.**
 
 ### Limitations
 
@@ -104,10 +104,10 @@ The DataTable is marked dirty but not saved automatically. Save through Unreal E
 
 ### Workflow
 
-1. Load a DataTable in **Browse** mode.
+1. Load a DataTable in **Browse**.
 2. Apply a search and/or column filters.
-3. Check the row counter, for example `12 of 480`.
-4. Select **Export Filtered**.
+3. Check the row counter in the status bar below the grid, for example `12 of 480 shown`.
+4. Open **Export** and select **Export Filtered**.
 5. Choose a file name and location. The default folder is the project's `Saved` folder.
 
 The rows are written in the order shown. The completion message reads **Exported N filtered of M rows**.
@@ -116,7 +116,7 @@ The rows are written in the order shown. The completion message reads **Exported
 
 - **Export Filtered** is available only while a search or column filter is active. Without a filter, use **Export CSV**.
 - If no row matches, nothing is exported. The export never falls back to all rows.
-- The export format is CSV. Complete-table JSON export is not available.
+- The export format is CSV. Complete DataTables can be exported as CSV, TSV, or DataTable JSON with **Transfer** > **Batch Export...** (see [Import Profiles, Batch Export, and Source Control](19_Import_Profiles_Batch_Export_And_Source_Control.md#batch-export)).
 
 ## Quick Numeric Statistics
 
@@ -144,7 +144,7 @@ If the current results contain no rows, the bar shows **No rows in the current r
 2. Open **Statistics**, choose `Damage`, and read the count and average.
 3. Open **Bulk Edit**, choose `Damage`, **Multiply**, `1.1`, **Filtered rows**, and review the preview.
 4. Select **Apply**. Use **Ctrl+Z** if the result is not what you wanted.
-5. Select **Export Filtered** to save exactly those rows as CSV.
+5. Open **Export** and select **Export Filtered** to save exactly those rows as CSV.
 6. Save the DataTable with **Ctrl+S**.
 
-Previous: [Exports and Clipboard Data](06_Export.md) · [Documentation Index](INDEX.md) · Next: [Project Settings](07_Settings.md)
+Previous: [Exports, Reports, and Clipboard Data](06_Export.md) · [Documentation Index](INDEX.md) · Next: [Spreadsheet Editing](11_Spreadsheet_Editing.md)

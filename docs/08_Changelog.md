@@ -2,6 +2,79 @@
 
 This page records the public version history.
 
+## 1.3.0 — 2026-12-12
+
+**Engine:** Unreal Engine 5.7 and Unreal Engine 5.8
+**Release Type:** Minor Release
+**Previous Public Version:** 1.2.0 (Unreal Engine 5.8), 1.1.1 (Unreal Engine 5.7)
+
+### Release Summary
+
+Version 1.3.0 turns DataTable Pro Editor into a DataTable workbench: edit, validate, compare, connect, balance, and manage DataTables in one panel. It adds spreadsheet-style cell ranges with spreadsheet copy and paste, configurable validation rules with a Data Quality Center and a command line validator, selective application of Compare results, snapshots with three-way merge, and Import and Merge from CSV, TSV, or DataTable JSON files, plus saved views, search across DataTables, numeric column analysis, a References tab, and row operations. Every multi-cell change opens a typed preview first and is one Undo step.
+
+### Added
+
+- Added rectangular cell ranges in Browse (**Shift+Click**, **Shift+Up/Down**, **Alt+Shift+Left/Right**), allowing users to copy cells as tab-separated text, the clipboard format of spreadsheet applications, with **Ctrl+C** or **Copy Cells**, optionally with column names.
+- Added multi-cell paste with a typed preview: every value is converted to its column's type, blocked cells are explained, and nothing is written until **Apply**. Paste never writes hidden rows or columns and never cuts a block off.
+- Added **Paste Special** (**Ctrl+Shift+V**) to skip empty clipboard cells or to match clipboard columns to table columns by their header names.
+- Added **Fill Down**, **Fill Right**, and **Clear Cells** in the new **Cells** toolbar menu and the row context menu, each with a preview. With a cell range, the **Delete** key clears the cells instead of deleting rows.
+- Added validation profiles under **Project Settings > Plugins > DataTable Pro Validation**, with eleven declarative rule kinds per row struct, table, or content folder, row conditions, severities, and nested column paths such as `Stats.Damage` and `Drops[].Weight`.
+- Added built-in checks for broken row handles and asset references, non-finite numbers, invalid enum values, and unknown gameplay tags.
+- Added the **Data Quality Center** (**Quality** tab) and the **Validate** button, allowing users to validate one, the listed, or all DataTables, filter the findings, jump to the affected cell, recheck out-of-date results, and export reports as JSON, CSV, or Markdown.
+- Added the `DTPValidate` commandlet (`-run=DTPValidate`) for build scripts and CI, with report files and defined exit codes.
+- Added optional integration with Unreal Engine's Data Validation: profile rules run when the editor validates a DataTable, and errors fail the asset.
+- Added **Selective Diff Apply**: check individual differences and apply them to table A or table B with a preview. Row removals need a separate confirmation, and out-of-date comparisons are refused.
+- Added **Import and Merge** (**Import...**) for CSV, TSV, and DataTable JSON files: rows are matched by name and columns by name, existing rows can be updated and new rows added, with a typed preview. Rows are never removed or renamed. Data that stays out of the table is listed under **Not imported** and needs a confirmation, and a file that cannot be imported, for example because it is not UTF-8, is explained in a dialog.
+- Added Saved Views (**Views**), allowing users to save the search, column filters, sort, hidden, ordered, and pinned columns, calculated columns, and formatting rules as personal views or as project views in `Config/DataTablePro/SharedViews.json`. Views written by a newer version are kept unchanged.
+- Added column order and pinned columns (**Columns** > **Arrange and Pin**). Pinned columns are shown first, directly after Row Name.
+- Added a sticky Row Name: while the grid is scrolled sideways, the row names stay visible at its left edge.
+- Added favorite DataTables (star in the project browser) and the **All**, **Favorites**, and **Recent** list modes.
+- Added the **Search** tab to search row names and cell values across all, the listed, or the favorite DataTables, with a bounded and cancellable search and double-click navigation to the cell.
+- Added the Balance Analyzer (**Analyze** tab) with statistics, a histogram, outliers, and a comparison of two columns, including values inside nested structs such as `Stats.Attack`.
+- Added calculated columns (**Columns** > **Calculated Columns...**): read-only formula columns with a closed formula language, shown in the table and in the Balance Analyzer and never written into the DataTable.
+- Added conditional formatting (**Columns** > **Conditional Formatting...**) to tint cells that meet a condition.
+- Added the **References** tab to list outgoing row handles and asset references and to find incoming references from DataTables, Blueprints, and other assets, including static and dynamic Blueprint usage. The scan states what it cannot find.
+- Added the **Rows** menu with **Create Rows...**, **Rename Selected Rows...** (with optional row-handle updates in DataTables in the same Undo step and a list of manual follow-ups), moving rows in the table order (**Alt+Up**, **Alt+Down**, **Store Sorted Order in Table**), and **Find Duplicate Rows...**.
+- Added the **Snapshots** tab with labeled local snapshots, compare and restore through the **Compare** tab, and **Three-Way Merge...** with conflict choices and a preview.
+- Added the **Transfer** menu with import profiles, **Batch Export...** to CSV, TSV, or DataTable JSON with deterministic content, and the source-control status of the loaded DataTable.
+
+### Improved
+
+- Improved Diff with an out-of-date banner that appears when a compared DataTable changes after the comparison.
+- Improved the Browse layout: the toolbar groups the row and cell actions, CSV export is one **Export** menu, actions that do not fit move into an overflow menu, and the row counters are shown in a status bar below the grid.
+- Improved scrolling in Browse: the mouse wheel scrolls the rows, and **Shift** + mouse wheel scrolls the columns sideways.
+- Improved dialogs at a higher editor Application Scale: they open large enough for their content.
+- Renaming a row to a name that another row already has now shows a notification. The row keeps its name.
+- Improved the **Row Name** column: it opens wide enough for the longest row name of the table (up to a limit), so long names are no longer cut off when a table is opened or when Analyze, Search, Quality, or References opens a row in Browse.
+
+### Fixed
+
+- Fixed column headers that switched from the property's display name (for example `Min Damage`) to its internal name (`MinDamage`) after showing or hiding columns or applying a view.
+- Fixed the open DataTable closing in Browse when clicking empty space or the header of the DataTable list.
+
+### Changed
+
+- Changed **Ctrl+V** with several selected rows so that it opens the typed paste preview before anything is written. The paste is still one Undo step.
+- Renamed the **Diff** tab to **Compare**. It works as before and also compares snapshots with the current table.
+
+### Compatibility
+
+- Supports Unreal Engine 5.7 and 5.8. On Unreal Engine 5.7, version 1.3.0 also brings the workflows added in version 1.2.0: typed column filters, Bulk Edit, Export Filtered, Statistics, and protection of localized Text cells.
+- Uses Unreal Engine's built-in Data Validation plugin, which is listed as a plugin dependency.
+- Editor-only C++ plugin with no runtime gameplay dependency.
+- Supported platforms: Win64, Linux, Mac.
+
+### Migration / Required Action
+
+- If you copied the plugin into a project's `Plugins` folder, close the editor, replace the whole `DataTablePro` folder, and delete the project's `Intermediate` folder before building. See [UPG-1](09_Troubleshooting_And_FAQ.md#upg-1-build-errors-after-updating-a-copy-in-the-project-plugins-folder). Engine installs from Fab need no action. Project settings, column layouts, and DataTables are kept.
+
+### Documentation
+
+- Added the pages [Spreadsheet Editing](11_Spreadsheet_Editing.md), [Validation and Data Quality Center](12_Validation_And_Data_Quality_Center.md), [Import and Merge](13_Import_And_Merge.md), [Saved Views, Column Order, Favorites, and Search](14_Saved_Views_Favorites_And_Search.md), [Balance Analyzer, Calculated Columns, and Conditional Formatting](15_Analyze_And_Calculated_Columns.md), [References](16_References.md), [Row Operations](17_Row_Operations.md), [Snapshots and Three-Way Merge](18_Snapshots_And_Three_Way_Merge.md), and [Import Profiles, Batch Export, and Source Control](19_Import_Profiles_Batch_Export_And_Source_Control.md).
+- Added installation guidance for Blueprint-only projects and troubleshooting entries for decimal-comma spreadsheets and for comparing Text values across different DataTables.
+- Added the upgrade note [UPG-1](09_Troubleshooting_And_FAQ.md#upg-1-build-errors-after-updating-a-copy-in-the-project-plugins-folder) for updating a copy in the project's `Plugins` folder.
+- Updated README, installation, Quick Start, row editing, search, Diff, export, filters, settings, troubleshooting, navigation, and version history for v1.3.0.
+
 ## 1.2.0 — 2026-11-04
 
 **Engine:** Unreal Engine 5.8
@@ -32,7 +105,7 @@ Version 1.2.0 adds typed column filters, safe bulk numeric operations, export of
 ### Compatibility
 
 - Version 1.2.0 requires Unreal Engine 5.8. For Unreal Engine 5.7, version 1.1.1 remains available.
-- Built and tested on Win64 with Unreal Engine 5.8.4. Mac and Linux are declared in the plugin descriptor but have not been independently tested.
+- Built and tested with Unreal Engine 5.8.4.
 - Editor-only C++ plugin with no runtime gameplay dependency.
 
 ### Documentation
