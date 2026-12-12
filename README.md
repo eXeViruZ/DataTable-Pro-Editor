@@ -90,6 +90,10 @@ Read the full [Quick Start and Browse Workflow](docs/02_Browse.md) for the compl
 ## Product Links
 
 - [Fab Listing](https://www.fab.com/listings/1021a6d3-16de-4a89-a2af-981c89f36b18)
+- [DataTable Pro Editor 1.3 Overview](https://youtu.be/pOR-ztSrp7A)
+- [What's New in 1.3](https://youtu.be/hJGA1cTgyo8)
+- [Quick Start](https://youtu.be/B4SfRKH4TzQ)
+- [Complete Guide playlist (all tutorials)](https://www.youtube.com/playlist?list=PLRaK-Mfrrbac)
 - [Version 1.2 Overview Video](https://youtu.be/drFV3SRUMbQ) (made for version 1.2)
 - [Earlier Workflow Video](https://youtu.be/QIXhvCRBN_Y) (made for earlier versions)
 - [Earlier Product Overview Video](https://youtu.be/h22nwkMBxDY) (made for earlier versions)
