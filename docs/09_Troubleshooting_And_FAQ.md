@@ -405,7 +405,7 @@ Cleanup of generated build data (fixes this error):
 
 ### Version Compatibility
 
-DataTable Pro Editor v1.3.0 supports Unreal Engine 5.7 and 5.8. Install the package that matches your engine version. On Unreal Engine 5.7, version 1.3.0 also contains the workflows added in version 1.2.0.
+DataTable Pro Editor v1.3.0 supports Unreal Engine 5.7, 5.8 and 5.9. Install the package that matches your engine version. On Unreal Engine 5.7, version 1.3.0 also contains the workflows added in version 1.2.0.
 
 ### The Row I Need Is Hidden
 

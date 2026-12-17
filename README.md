@@ -5,7 +5,7 @@ DataTable Pro Editor is a DataTable workbench for the Unreal Editor: edit, valid
 | Product | Details |
 |---|---|
 | Version | 1.3.0 |
-| Unreal Engine | 5.7 and 5.8 |
+| Unreal Engine | 5.7, 5.8 and 5.9 |
 | Plugin Type | Editor-only C++ plugin |
 | Platforms | Win64, Linux, Mac |
 | Runtime | No runtime gameplay dependency or runtime overhead |
@@ -27,7 +27,7 @@ DataTable Pro Editor is a DataTable workbench for the Unreal Editor: edit, valid
 - **Row Operations:** create many numbered rows, rename selected rows with a preview and update the row handles in DataTables in the same Undo step, move rows in the table order, and find duplicate rows. See [Row Operations](docs/17_Row_Operations.md).
 - **Snapshots and Three-Way Merge:** save labeled local snapshots of a table, restore selected values or rows through the **Compare** tab, and merge another version of a table with conflict choices and a preview. See [Snapshots and Three-Way Merge](docs/18_Snapshots_And_Three_Way_Merge.md).
 - **Import Profiles, Batch Export, and Source Control:** repeat file imports with saved settings, export many DataTables to CSV, TSV, or DataTable JSON with deterministic content, and see the source-control state of a DataTable. See [Import Profiles, Batch Export, and Source Control](docs/19_Import_Profiles_Batch_Export_And_Source_Control.md).
-- **Unreal Engine 5.7 and 5.8:** version 1.3.0 supports both engine versions. On Unreal Engine 5.7 it also brings the workflows added in version 1.2.0.
+- **Unreal Engine 5.7, 5.8 and 5.9:** version 1.3.0 supports all three engine versions. On Unreal Engine 5.7 it also brings the workflows added in version 1.2.0.
 
 ## Main Features
 
@@ -54,7 +54,7 @@ Complex values use compact table previews. The plugin does not claim support for
 
 ## Quick Start
 
-1. Install and enable the plugin for Unreal Engine 5.7 or 5.8.
+1. Install and enable the plugin for Unreal Engine 5.7, 5.8, or 5.9.
 2. Click the **DataTable Pro** button in the Unreal Editor toolbar.
 3. Select a DataTable in the project browser.
 4. Edit a simple value directly in the table, or use **Edit...** for a complex property.

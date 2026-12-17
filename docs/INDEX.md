@@ -1,11 +1,11 @@
 # DataTable Pro Editor Documentation
 
-This documentation covers DataTable Pro Editor version 1.3.0 for Unreal Engine 5.7 and 5.8.
+This documentation covers DataTable Pro Editor version 1.3.0 for Unreal Engine 5.7, 5.8 and 5.9.
 
 | Product | Details |
 |---|---|
 | Version | 1.3.0 |
-| Unreal Engine | 5.7 and 5.8 |
+| Unreal Engine | 5.7, 5.8 and 5.9 |
 | Plugin Type | Editor-only C++ plugin |
 | Platforms | Win64, Linux, Mac |
 | Runtime Setup | None |
@@ -70,7 +70,7 @@ The complete shortcut references are in [Property Editing and Row Workflows](03_
 
 ## Compatibility Notes
 
-DataTable Pro Editor v1.3.0 supports Unreal Engine 5.7 and 5.8. Install the package that matches your engine version. On Unreal Engine 5.7, version 1.3.0 also contains the workflows added in version 1.2.0 (typed column filters, Bulk Edit, Export Filtered, Statistics, and protection of localized Text cells).
+DataTable Pro Editor v1.3.0 supports Unreal Engine 5.7, 5.8 and 5.9. Install the package that matches your engine version. On Unreal Engine 5.7, version 1.3.0 also contains the workflows added in version 1.2.0 (typed column filters, Bulk Edit, Export Filtered, Statistics, and protection of localized Text cells).
 
 The plugin is editor-only. It does not add a runtime gameplay dependency, does not require Blueprint modification, and has no external third-party dependencies. It uses Unreal Engine's built-in Data Validation plugin.
 

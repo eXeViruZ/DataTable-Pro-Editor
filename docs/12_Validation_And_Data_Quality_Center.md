@@ -303,7 +303,7 @@ if ($Code -ne 0) { exit $Code }
 echo DTPValidate exit code: %ERRORLEVEL%
 ```
 
-Replace the engine and project paths with your own. For Unreal Engine 5.7, use the `UnrealEditor-Cmd.exe` of your 5.7 installation. With the examples above, the reports are written to the `Saved` folder of the project, because relative report paths are relative to the project folder. Add the usual Unreal command line options of your build setup (for example `-unattended`) as needed.
+Replace the engine and project paths with your own. For Unreal Engine 5.7 or 5.9, use the `UnrealEditor-Cmd.exe` of your 5.7 or 5.9 installation. With the examples above, the reports are written to the `Saved` folder of the project, because relative report paths are relative to the project folder. Add the usual Unreal command line options of your build setup (for example `-unattended`) as needed.
 
 In Git Bash, paths that start with `/`, such as `/Game/Data`, can be rewritten by the shell. Use PowerShell or cmd, or set `MSYS_NO_PATHCONV=1` before the command.
 

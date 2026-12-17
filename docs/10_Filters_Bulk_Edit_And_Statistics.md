@@ -1,6 +1,6 @@
 # Column Filters, Bulk Edit, Filtered Export, and Statistics
 
-This page covers four workflows for working with large DataTables: typed column filters, safe bulk numeric editing, export of filtered rows, and quick numeric statistics. They were added in version 1.2.0 and are available in **Browse** on Unreal Engine 5.7 and 5.8. They work together: filter the table, check the numbers, change or export exactly those rows.
+This page covers four workflows for working with large DataTables: typed column filters, safe bulk numeric editing, export of filtered rows, and quick numeric statistics. They were added in version 1.2.0 and are available in **Browse** on Unreal Engine 5.7, 5.8 and 5.9. They work together: filter the table, check the numbers, change or export exactly those rows.
 
 None of these workflows adds a keyboard shortcut. Use the toolbar buttons and dialogs described below. For pasting, filling, or clearing many cells of any type, see [Spreadsheet Editing](11_Spreadsheet_Editing.md).
 

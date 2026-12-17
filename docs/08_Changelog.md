@@ -2,6 +2,22 @@
 
 This page records the public version history.
 
+## 1.3.0 for Unreal Engine 5.9 — 2026-12-17
+
+**Engine:** Unreal Engine 5.9
+**Release Type:** Compatibility Release
+**Previous Public Version:** none for Unreal Engine 5.9 (first release on this engine)
+**Version:** 1.3.0 (the same version as on Unreal Engine 5.7 and 5.8)
+
+### Compatibility
+
+- Added Unreal Engine 5.9 support. Features are unchanged from version 1.3.0 on Unreal Engine 5.7 and 5.8.
+- The package for Unreal Engine 5.9 is a separate download on the Fab listing. Install the package that matches your engine version.
+
+### Documentation
+
+- Updated the supported engine versions in the README, the documentation index, installation, version compatibility, and the filters page, and the engine path example in the command line validation page. The 1.3.0 entry below is kept as published on 2026-12-12.
+
 ## 1.3.0 — 2026-12-12
 
 **Engine:** Unreal Engine 5.7 and Unreal Engine 5.8

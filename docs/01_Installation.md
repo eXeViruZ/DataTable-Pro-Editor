@@ -1,10 +1,10 @@
 # Installation
 
-This page explains how to install and enable DataTable Pro Editor v1.3.0 for Unreal Engine 5.7 and 5.8.
+This page explains how to install and enable DataTable Pro Editor v1.3.0 for Unreal Engine 5.7, 5.8, and 5.9.
 
 ## Requirements
 
-- Unreal Engine 5.7 or 5.8
+- Unreal Engine 5.7, 5.8, or 5.9
 - A project that uses Unreal Engine DataTables
 - Supported platforms: Win64, Linux, Mac
 - No runtime setup: the plugin is editor-only, and no DataTable Pro files are included in a packaged game
@@ -20,7 +20,7 @@ DataTable Pro Editor v1.3.0 is distributed as one package per engine version. In
 1. Acquire **DataTable Pro Editor** from the [Fab listing](https://www.fab.com/listings/1021a6d3-16de-4a89-a2af-981c89f36b18).
 2. Open the **Epic Games Launcher**.
 3. Open your Fab Library and locate **DataTable Pro Editor**.
-4. Select **Install to Engine** and choose your Unreal Engine version (5.7 or 5.8). The launcher installs the plugin, already compiled, into that engine.
+4. Select **Install to Engine** and choose your Unreal Engine version (5.7, 5.8, or 5.9). The launcher installs the plugin, already compiled, into that engine.
 5. Open the project in Unreal Engine.
 6. Open **Edit > Plugins**.
 7. Search for **DataTable Pro Editor** and enable the plugin.
