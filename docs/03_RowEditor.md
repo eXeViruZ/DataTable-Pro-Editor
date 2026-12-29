@@ -1,165 +1,163 @@
-# Property Editing and Row Workflows
+# Editing Values and Rows
 
-Browse displays the loaded DataTable as a multi-column editor. Columns are generated from the DataTable row struct.
+This page explains how to change values, how to use the **Details** area, and how to add, rename, and delete rows. To edit many cells at once, see [Spreadsheet Editing](11_Spreadsheet_Editing.md).
 
-## Property Editing
+## Edit a Cell
 
-### Direct Inline Editing
+1. Click a cell. It is now the active cell.
+2. Type the new value.
+3. Press **Enter** to write it and go one row down, or **Tab** to write it and go to the next cell.
 
-The following property groups are edited directly in the table:
+**Esc** drops what you typed. The value is written at once and is one Undo step, but the file is not saved yet.
 
-| Property Group | Editing Workflow |
+In a number cell, and in every cell you reach with the keyboard, typing replaces the old value. When you click into a text, the cursor is where you clicked, so you can change a part of it. **F2** puts the cursor into the text without the mouse.
+
+| Value | How to change it |
 |---|---|
-| String, Name, Text | Inline text editing |
-| Integer types | Inline numeric editing |
-| Float, Double | Inline numeric editing with decimal formatting |
-| Boolean | Checkbox |
-| Enum | Enum selection control |
+| Text, name | Type it. For line breaks, click the pen that appears in the cell while the pointer is on the row. It is there for columns with the setting **Multi-line Text** in the row struct (in C++: `meta = (MultiLine = "true")`) |
+| Number | Type it, or drag left and right in the cell. You can also [calculate](11_Spreadsheet_Editing.md#calculate-in-a-cell): `*1.1` |
+| Boolean | Click the check box |
+| Enum | Choose from the list |
+| Flags, and texts with a list of allowed values | Click the arrow and choose. For flags, **All** and **None** set all of them |
+| Color | Click the color |
+| Asset or class | Click the arrow and pick one, or drag an asset from the Content Browser onto the cell |
+| Struct, list, map, Gameplay Tags, and all others | Click the arrow. Unreal's own editor for this value opens at the cell |
 
-Text cells that carry a localization identity are protected; see [Localized Text Is Protected](#localized-text-is-protected) below.
+Write decimal numbers with a point. `0,5` is understood too, but a number such as `1,234` can mean two things and is refused with a message.
 
-Integer columns display integer values without unnecessary decimal places. Float and Double columns retain decimal formatting. `int64` and `uint64` columns use the `int64` type badge and are edited as exact whole numbers.
+After you click a number, the mouse wheel over this cell changes it: by 1, or by 0.1 for decimal numbers. To scroll the table instead, move the pointer to another cell.
+
+A list, map, or struct can also be shown [in several columns](24_Split_Columns.md).
+
+### Values That Are Refused
+
+DataTable Pro never cuts or guesses a value. When it does not fit, a message says why, and the old value stays. For example:
+
+- The number is outside the range that the column allows. Point at the title of the column to see the range.
+- The asset does not exist or has the wrong type.
+- The Gameplay Tag does not exist in the project.
+- The value may not be empty.
+
+### Values That Are Not Used Right Now
+
+Some values only matter when another setting is on. Such a cell is paler, and its tooltip says *Not used at the moment. Used when: …*. You can still edit it.
 
 ### Localized Text Is Protected
 
-A Text cell can carry a localization identity: a namespace and key, a string-table reference, or generated text. Replacing such a value with plain text would remove that identity. DataTable Pro Editor therefore refuses the inline edit of these cells. A message explains that the cell has a localization identity this editor cannot preserve, and the original value is kept.
+Unreal finds the translations of a text by its key. When you change a text in a cell, it keeps its key, as in Unreal's own editors. The translations stay, but they are outdated until somebody updates them. If another text of the table uses the same key, the changed text gets a new one.
 
-The same protection applies to every multi-cell workflow: paste, Fill Down, Fill Right, Clear Cells, Replace All, and Import and Merge block a Text cell with a localization identity instead of overwriting it.
+Two kinds of text cannot be overwritten, neither in a cell nor with paste, fill, replace, or import:
 
-Simple text, empty text, and culture-invariant text remain editable. To change localized text, edit it in its localization source, for example the string table.
+- **A text that shows an entry of a String Table.** Change it in the String Table, or choose another entry in **Details**.
+- **A text that Unreal puts together from other values**, for example a number or a date. Change it in **Details**.
 
-### Built-in Property Editor
+## The Details Area
 
-The following property groups use Unreal Engine's built-in property editor through **Edit...**:
+Click **Details** in the second toolbar line. The area beside the table shows all values of the selected row, as in Unreal's own **Details** panel. Use it for long texts, nested structs, and everything that is easier to edit with more room.
 
-- Struct
-- Array
-- Set
-- Map
-- Object Reference
-- Soft Object Reference
-- Class Reference
-- Soft Class Reference
+With several selected rows, a change is written to all of them. The title says so: *12 rows: a change is written to all of them*. This works for up to 500 rows. For more, use [Bulk Edit](10_Filters_Bulk_Edit_And_Statistics.md#bulk-edit) or [write a value into all marked cells](11_Spreadsheet_Editing.md#write-one-value-into-many-cells).
 
-Struct examples include Gameplay Tags, Gameplay Tag Containers, Vector, Vector2D, Rotator, Transform, Linear Color, and Color.
+## Select Rows
 
-Complex values show compact previews in the table. Property support depends on the property's compatibility with the provided editor workflow; the plugin does not claim support for every Unreal Engine property type.
+- Click a cell or a row to select the row.
+- **Ctrl+click** adds or removes a row.
+- **Shift+click** beside the row names selects all rows in between.
+- **Ctrl+A** selects all rows that are shown.
 
-## Row Selection
+The number of selected rows is in the line below the table.
 
-- **Click** selects a row.
-- **Ctrl+Click** adds or removes individual rows.
-- **Shift+Click** selects a continuous range of rows.
+## Add, Copy, Rename, and Delete Rows
 
-The interface shows displayed-row and selected-row counters.
+| To do this | Do that |
+|---|---|
+| Add a row | Click **Add Row** or press **Ctrl+N**, then type its name |
+| Duplicate rows | Select them and press **Ctrl+D** |
+| Copy rows into another table | See [Copy and Paste Rows](17_Row_Operations.md#copy-and-paste-rows) |
+| Rename a row | Click its name, change it, and press **Enter** |
+| Rename several rows | Select them and press **F2**. See [Rename Rows](17_Row_Operations.md#rename-rows) |
+| Delete rows | Select them and press **Ctrl** and **-**, or click **Delete** in the toolbar |
+| Change their order | Drag them with the handle that appears beside the row name, or press **Alt+Up** and **Alt+Down**. See [Move Rows](17_Row_Operations.md#move-rows-in-the-table-order) |
 
-## Active Cell, Active Column, and Cell Ranges
+Every row needs its own name. When the name is already taken, a message says so and the row keeps its old name.
 
-Several clipboard actions depend on the active cell:
-
-1. Click a cell in a data column.
-2. The clicked cell becomes the active cell.
-3. Its column becomes the active column.
-
-A **cell range** is a rectangle of cells. Start it from the active cell with **Shift+Click** on another data cell, or extend it with **Shift+Up** / **Shift+Down** (rows) and **Alt+Shift+Left** / **Alt+Shift+Right** (columns). The range is outlined and tinted, and its size is shown as `rows × columns cells`. A plain click on a cell ends the range. See [Spreadsheet Editing](11_Spreadsheet_Editing.md) for the complete range workflow.
-
-The **Row Name** column is not part of cell ranges and is not a valid destination for pasting values.
-
-## Row Actions
-
-### Add Row
-
-Use **Add Row** or press **Ctrl+N**. A new row is created with a unique row name and default property values.
-
-### Duplicate Rows
-
-1. Select one or more rows.
-2. Use **Duplicate** or press **Ctrl+D**.
-
-Each selected row is duplicated. Multi-row duplication is handled through an Unreal Engine transaction and supports Undo/Redo.
+When other assets use the DataTable, a message after the renaming offers **Update References...**. See [Rename Rows](17_Row_Operations.md#update-row-handles-in-datatables).
 
 ### Delete Rows
 
-1. Select one or more rows.
-2. Use **Delete** or press the **Delete** key.
-3. Confirm the action when deleting more than one row.
+DataTable Pro asks before it deletes more than one row. **Ctrl+Z** brings the rows back.
 
-Multi-row deletion supports Undo/Redo. Undo restores all rows deleted by the transaction.
+The **Delete** key does two different things:
 
-When a cell range is active, the **Delete** key clears the cells of the range instead (with a preview) and never deletes rows. See [Clear Cells](11_Spreadsheet_Editing.md#clear-cells).
+- **In a cell**, it sets the value back to its default. With several marked cells it opens the preview of [Clear Cells](11_Spreadsheet_Editing.md#clear-cells).
+- **After you clicked beside a row name**, it deletes the selected rows.
 
-### Rename a Row
-
-1. Select the target row.
-2. Click into the **Row Name** cell.
-3. Enter a unique row name and confirm.
-
-Row names must remain unique. If another row of the DataTable already has the name you entered, DataTable Pro shows a notification and the row keeps its name.
-
-To rename several rows at once, with a preview and optional updates of row handles in other DataTables, use **Rows** > **Rename Selected Rows...**. See [Row Operations](17_Row_Operations.md#rename-rows).
+For assets, Blueprints, and actors, these commands work a little differently. See [Data Assets and Other Assets](20_Data_Assets_And_Other_Assets.md#create-duplicate-rename-and-delete), [Blueprints and Components](21_Blueprints_And_Components.md), and [Level and Running Game](22_Level_And_Running_Game.md#edit-actors).
 
 ## Context Menu
 
-Right-click a row to open the context menu:
+Right-click a row:
 
-| Entry | Action |
+| Entry | What it does |
 |---|---|
-| **Add Row** | Add a new row (**Ctrl+N**) |
-| **Duplicate Row** | Duplicate the selected row (**Ctrl+D**) |
-| **Rename Rows...** | Rename the selected rows with a preview. See [Row Operations](17_Row_Operations.md#rename-rows) |
-| **Row Operations** | Create rows, move rows in the table order, and find duplicates (the **Rows** toolbar menu) |
-| **Copy Row Name** | Copy the selected row name to the clipboard |
-| **Find References to Row** | Open the **References** tab and list the assets that reference this row. See [References](16_References.md) |
-| **Copy Cell Value** | Copy the active cell value to the clipboard |
-| **Cells** section | Copy Cells, Copy Cells with Column Names, Paste Cells..., Paste Special..., Fill Down..., Fill Right..., Clear Cells..., and End Cell Range (only while a range is active). The same entries are in the **Cells** toolbar menu |
-| **Copy Row as CSV** | Copy the selected row's values as a CSV line |
-| **Delete Row** | Delete the selected row (**Delete**) |
+| **Add Row** | Adds a row (**Ctrl+N**) |
+| **Copy Selected Rows** | Copies the selected rows with all columns and a line of column names, for another table or a spreadsheet |
+| **Duplicate Row** | Duplicates the selected rows (**Ctrl+D**) |
+| **Rename Rows...** | Renames the selected rows with a preview |
+| **Row Operations** | The same entries as **Rows** in the toolbar. See [Row Operations](17_Row_Operations.md) |
+| **Copy Row Name** | Copies the name of the row |
+| **Find References to Row** | Lists what uses this row. See [References](16_References.md) |
+| **Copy Cell Value** | Copies the value of the active cell |
+| **Cells** | The same entries as **Cells** in the toolbar. See [Cells Menu](11_Spreadsheet_Editing.md#cells-menu) |
+| **Copy Row as CSV** | Copies the values of the row as one CSV line |
+| **Delete Row** | Deletes the selected rows |
 
-A right-click inside an active cell range opens the menu for that range without changing the range, the active cell, or the row selection.
+Tables of assets, Blueprints, actors, and String Tables have more entries, for example **Show in Content Browser** or **Focus in Viewport**.
 
-## Clipboard Actions
+A double-click on a row opens the DataTable or the asset in Unreal's own editor. For an actor, it moves the camera to it.
 
-- **Ctrl+C** copies the active cell value. With a cell range, **Ctrl+C** copies the whole range as tab-separated text for spreadsheet applications. If you selected part of the text inside a cell editor, **Ctrl+C** copies only that text.
-- **Ctrl+V** with one selected row and a single clipboard value writes the value into the active cell. The value is validated first, and the change is one Undo step. A single cell copied from a spreadsheet application is pasted without the line break that spreadsheets add at its end.
-- **Ctrl+V** with several clipboard cells, with a cell range, or with several selected rows opens a typed preview first. Nothing is written until you select **Paste (n)**, and the whole paste is one Undo step. See [Spreadsheet Editing](11_Spreadsheet_Editing.md#paste-from-a-spreadsheet).
-- **Ctrl+Shift+V** opens **Paste Special** (skip empty clipboard cells, match clipboard columns by their header names).
+## Undo and Save
 
-While you edit text at a caret position inside a cell, **Ctrl+V** pastes into that text like in any text field.
+- **Ctrl+Z** undoes the last change, and **Ctrl+Y** or **Ctrl+Shift+Z** does it again. While you type in a cell, **Ctrl+Z** first takes back your typing.
+- **Ctrl+S** or **Save** in the toolbar saves the table that is shown. Nothing is saved before you do that.
 
-See [Exports, Reports, and Clipboard Data](06_Export.md) for format scope.
-
-## Undo, Redo, and Saving
-
-- **Ctrl+Z**: Undo
-- **Ctrl+Y**: Redo
-- **Ctrl+S**: Unreal Engine's normal save behavior
-
-Editing, paste, Fill Down, Fill Right, Clear Cells, Import and Merge, Selective Diff Apply, snapshot restore, Three-Way Merge, Bulk Edit, Replace All, Create Rows, Rename Rows, row moves, multi-row duplication, and multi-row deletion use Unreal Engine transactions. Every previewed operation is one Undo step.
-
-Modified DataTables are marked dirty. Changes are not automatically saved. Save through Unreal Engine's normal save workflow.
+Everything on this page is an Undo step, with one exception: creating, duplicating, renaming, and deleting assets and Blueprints cannot be undone.
 
 ## Keyboard Shortcuts
 
-The shortcuts act while keyboard focus is inside the DataTable Pro table view. While a text field has focus (a cell editor, the row search box, or the Find bar), keys such as **Delete**, **Backspace**, **Ctrl+Z**, and **Ctrl+Y** edit the text in that field.
+The help icon at the end of the second toolbar line shows this list in the editor. On a Mac, use **Cmd** instead of **Ctrl**.
 
 | Shortcut | Action |
 |---|---|
-| Ctrl+N | Add Row |
-| Ctrl+D | Duplicate selected row or rows |
-| Delete | Delete selected row or rows. With a cell range: Clear Cells with a preview, rows are not deleted |
-| Ctrl+C | Copy the active cell value. With a cell range: copy the range as tab-separated text |
-| Ctrl+V | Paste into the active cell. With several clipboard cells, a cell range, or several selected rows: paste with a typed preview |
-| Ctrl+Shift+V | Paste Special |
-| Shift+Click on a data cell | Select the cell range from the active cell to the clicked cell |
-| Shift+Up / Shift+Down | Extend the cell range by rows |
-| Alt+Shift+Left / Alt+Shift+Right | Extend the cell range by columns |
-| Up / Down | Move the active cell to the same column in the row above or below |
-| Tab / Shift+Tab | Move the active cell to the next or previous editable column of the row |
-| Alt+Up / Alt+Down | Move the selected rows one place up or down in the table order (no column sort and no hidden rows) |
-| Ctrl+Z | Undo |
-| Ctrl+Y | Redo |
-| Ctrl+S | Use Unreal Engine save behavior |
+| **Move and select** | |
+| Arrow keys, Page Up, Page Down | Go to another cell |
+| Home, End | First or last column |
+| Ctrl + arrow key, Home, or End | Edge of the table |
+| Tab, Shift+Tab | Next or previous cell of the row that can be edited |
+| Shift + one of the keys above except Tab, Shift+click | Mark a range of cells |
+| Ctrl+A | Select all rows |
+| **Edit** | |
+| Enter, Shift+Enter | Write the value and go down or up |
+| Ctrl+Enter | Write the value into all marked cells |
+| `=Damage*2`, `*1.1`, `+=5` | Calculate in a cell with a number |
+| F2 | Edit inside the text. With several rows: rename them |
+| Delete | Back to the default value |
+| Esc | Drop what was typed, end the marked range |
+| Ctrl+C, Ctrl+X, Ctrl+V | Copy, cut, and paste, also from and to Excel and Google Sheets |
+| Ctrl+Shift+V | Paste with options |
+| Ctrl+Z, Ctrl+Y | Undo and redo |
+| **Rows** | |
+| Ctrl+N, Ctrl+D | Add a row, duplicate the selected rows |
+| Ctrl+C, Ctrl+V after a click beside a row name | Copy the selected rows with all columns, paste them into any table |
+| Ctrl and - | Delete the selected rows |
+| Alt+Up, Alt+Down | Move the selected rows |
+| **Table** | |
+| Ctrl+S | Save |
+| Ctrl+F, F3, Shift+F3 | Find and replace, next and previous match |
+| Ctrl+G | Go to a row |
+| Click a column title, drag it | Sort by the column, move the column |
 
-Search and navigation shortcuts (**Ctrl+F**, **F3**, **Shift+F3**, **Ctrl+G**) are listed in [Search, Find and Replace, Columns, and Navigation](04_Search_Filter_Sort.md#related-shortcuts).
+While the cursor is inside a text, Left, Right, Home, and End move the cursor. The keys work while the table has the focus. In a search field or another text field they edit the text there.
 
-Previous: [Quick Start and Browse Workflow](02_Browse.md) · [Documentation Index](INDEX.md) · Next: [Search, Find and Replace, Columns, and Navigation](04_Search_Filter_Sort.md)
+In most windows that DataTable Pro opens, for example a preview, **Enter** clicks the main button and **Esc** cancels. To confirm a deletion, click its button.
+
+Previous: [String Tables and Translations](23_String_Tables_And_Translations.md) · [Documentation Index](INDEX.md) · Next: [Spreadsheet Editing](11_Spreadsheet_Editing.md)

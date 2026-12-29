@@ -1,150 +1,92 @@
-# Column Filters, Bulk Edit, Filtered Export, and Statistics
+# Column Filters, Bulk Edit, and Statistics
 
-This page covers four workflows for working with large DataTables: typed column filters, safe bulk numeric editing, export of filtered rows, and quick numeric statistics. They were added in version 1.2.0 and are available in **Browse** on Unreal Engine 5.7, 5.8 and 5.9. They work together: filter the table, check the numbers, change or export exactly those rows.
+This page explains how to show only the rows you need, change a number column for many rows, and read the most important numbers. The three work together: filter the table, check the numbers, and change exactly these rows.
 
-None of these workflows adds a keyboard shortcut. Use the toolbar buttons and dialogs described below. For pasting, filling, or clearing many cells of any type, see [Spreadsheet Editing](11_Spreadsheet_Editing.md).
+## Column Filters
 
-## Typed Column Filters
+A column filter shows only the rows whose value in this column matches a condition.
 
-Column filters narrow the displayed rows by the value of one or more columns. They are combined with the Browse search field: a row is shown only when it matches the search text **and** every active column filter. Filtering changes what is displayed; it does not remove rows from the DataTable.
+### Set a Filter
 
-### Open a Filter
+1. Click the arrow in the title of the column, or right-click the title.
+2. Choose a condition under **Filter** and enter the value.
+3. Click **Apply**.
 
-1. Open the drop-down arrow in the header of a filterable column.
-2. Choose an operator and enter a value.
-3. Select **Apply**.
+Every filter is shown above the table, for example *Damage >= 50*. The title of the column gets a filter icon.
 
-The column header then shows **(filtered)**, and a removable chip describes the filter.
+You can filter several columns. Only rows that match all filters and the text in **Search rows...** are shown.
 
-### Supported Columns and Operators
+### Conditions
 
-| Column type | Operators | Notes |
-|---|---|---|
-| Integer (8, 16, 32, 64 bit, signed and unsigned) | `=`, `!=`, `>`, `>=`, `<`, `<=`, `between` | Enter an exact integer. 64-bit values are compared exactly. |
-| Float, Double | `=`, `!=`, `>`, `>=`, `<`, `<=`, `between` | Enter a number. |
-| String, Name, Text | `contains`, `equals` | Optional **Match case** setting. |
-| Boolean | `is True`, `is False` | |
-| Enum | `is` | Select one or more enum values from the list. |
-
-`between` uses two values joined by **and**.
-
-If the operand is incomplete or not valid for the column, the filter menu shows a message and no filter is applied.
-
-Structs, Arrays, Sets, Maps, Object References, Soft Object References, Class References, Soft Class References, and the **Row Name** column cannot be filtered.
-
-### Multiple Filters
-
-You can have one active filter per column and filters on several columns at the same time. All active filters and the search text must match. A filter on a column that is currently hidden stays active.
-
-### Remove and Clear Filters
-
-- Remove a single filter with the clear button on its chip.
-- Select **Clear All** to remove all column filters. **Clear All** does not change the Browse search text.
-- Clear the search field separately to remove the text search.
-
-The row counter in the status bar below the grid shows how many rows match, for example `12 of 480 shown`. If nothing matches, the table shows **No rows match the current filters.**
-
-### Limitations
-
-- Column filters are not persistent. They are not stored in the column layout or the DataTable, so set them again in a new session.
-- Only one filter per column is active at a time.
-
-## Bulk Edit (Safe Bulk Numeric Operations)
-
-**Bulk Edit** changes one numeric column for many rows in a single, previewed operation.
-
-### Open the Dialog
-
-Select **Bulk Edit** in the Browse toolbar. The button is available when the loaded table has at least one writable numeric column. The **Bulk Numeric Edit** dialog opens and must be closed before you return to the main panel.
-
-### Settings
-
-| Setting | Choices |
+| Column | Conditions |
 |---|---|
-| **Column** | A numeric, writable column. Enum, text, and Boolean columns are not offered. Hidden columns are listed as `(hidden)`. |
-| **Operation** | **Set**, **Add**, **Subtract**, **Multiply** |
-| **Value** | The number to use, for example `10` or `1.5` |
-| **Apply to** | **Selected rows (n)**, **Filtered rows (n)**, **All rows (n)** |
+| Numbers, also calculated columns | `=`, `!=`, `>`, `>=`, `<`, `<=`, `between` |
+| Texts and names | `contains`, `does not contain`, `equals`, `does not equal`, `matches regex`, `is empty`, `is not empty` |
+| Booleans | `is True`, `is False` |
+| Enums | `is`, with one or more values from the list |
+| Flags | `has any of`, `has all of`, `has none of` |
+| Gameplay Tags | `has tag`, `does not have tag`, `is empty`, `is not empty` |
+| Assets, structs, lists, and maps | `contains`, `does not contain`, `matches regex`, `is empty`, `is not empty`. They look at the value as text |
 
-No scope is chosen by default. **Selected rows** only changes the rows you selected in the grid; with no selection nothing is changed, and the dialog never falls back to another scope. **Filtered rows** are the rows that match the current search and column filters (without an active filter this is every row). **All rows** includes rows hidden by search or filters.
+- **Match case** is there for texts. Without it, upper and lower case do not matter.
+- For Gameplay Tags, choose one under **Used in this column**, or type several with commas. The filter finds rows with at least one of them. A parent also finds its children: `Damage` finds `Damage.Fire`.
+- To filter by a part of a struct, list, or map, [split the column](24_Split_Columns.md) and filter the new column.
+- The column with the row names has no filter. Use **Search rows...** for it.
 
-### Preview and Apply
+### Remove a Filter
 
-The dialog lists every target row with its **Current value**, **New value**, and **Status**: **Will change**, **Unchanged**, or **Blocked** with the reason. The summary line shows the target count and how many cells will change, stay unchanged, or are blocked.
+Click the **x** of a filter above the table. **Clear All** removes all filters, but keeps the text in the search field.
 
-Select **Apply** to write the previewed result. Select **Cancel** to close the dialog without changing the DataTable. Before writing, every cell is checked again against the live DataTable; if anything changed since the preview, nothing is applied.
+When no row matches, the table shows **Show All Rows**. It removes the filters and the search text.
 
-### Overflow and Rejection
+Filters end when you open another table. To keep them, save a view. See [Saved Views](14_Saved_Views_Favorites_And_Search.md#saved-views).
 
-- If any target cell would overflow, underflow, or be clamped by the column type, the whole operation is blocked. Nothing is applied while any cell is blocked.
-- If every target cell already has the resulting value, the dialog reports that nothing would change.
-- Results are stored in the column's own type, for example a Float column keeps Float precision.
+## Bulk Edit
 
-### Atomic Operation, Undo and Redo
+Bulk Edit changes one number column for many rows, with a preview.
 
-A bulk edit is all-or-nothing and is recorded as one Undo step. After applying, the notification reads **Bulk Edit changed N cell(s)** and states that **Ctrl+Z** undoes the whole change. Use **Ctrl+Z** to undo and **Ctrl+Y** to redo.
+1. Click **Bulk Edit** in the toolbar.
+2. Choose the **Column**. Hidden columns are in the list too, marked with *(hidden)*.
+3. Choose the **Operation**: **Set**, **Add**, **Subtract**, or **Multiply**.
+4. Enter the **Value**. For example, **Multiply** with `1.1` adds ten percent.
+5. Choose the rows under **Apply to**:
+   - **Selected rows**: the rows you selected in the table
+   - **Filtered rows**: the rows that match the search and the filters
+   - **All rows**: every row, also hidden ones
+6. Check the list and click **Apply**.
 
-The DataTable is marked dirty but not saved automatically. Save through Unreal Engine's normal save workflow.
+The list shows the current value, the new value, and the status of every row. The whole change is one Undo step.
 
-### Limitations
+In a column with whole numbers, the result of **Multiply** is rounded. The status then says, for example, *Will change, rounded from 27.5*.
 
-- Only numeric, writable columns are supported.
-- The dialog is modal.
-- In the dialog, long status messages can appear cut off. Hover over the text to read it in full.
+When a result does not fit into the column or is outside the allowed range, the row is *Blocked* and **Apply** is off. You can:
+
+- turn on **Leave out the … blocked values** below the list. These rows stay as they are, and all others are changed.
+- enter another value, or choose other rows.
+
+The check box is off again after every change in this window, because the list is then a new one.
+
+## Statistics
+
+Click **Statistics** in the second toolbar line and choose a number column. The bar shows **Count**, **Min**, **Max**, **Sum**, and **Average** of the rows that match the search and the filters.
+
+- Sums and averages of decimal numbers are marked with `~`, because decimal numbers are not exact.
+- Values that are not a valid number are skipped and counted.
+
+For the numbers of a few cells, just mark the cells and read the line below the table. For a histogram, outliers, and percentiles, use the [Analyze page](15_Analyze_And_Calculated_Columns.md#balance-analyzer).
 
 ## Export Filtered Rows
 
-**Export Filtered** writes only the rows that match the current search and column filters to a CSV file. **Export CSV** continues to export all rows of the loaded table.
+**Export** writes all rows or only the filtered rows to an Excel, CSV, TSV, or JSON file. See [Exports, Reports, and Clipboard Data](06_Export.md#export-the-table).
 
-| | Export CSV | Export Filtered |
-|---|---|---|
-| Rows | Complete loaded DataTable | Rows currently shown after search and filters |
-| Format | CSV | CSV |
-| Default file name | `<TableName>.csv` | `<TableName>_filtered.csv` |
+## Example
 
-### Workflow
+You want to make all swords with little damage 20 % stronger:
 
-1. Load a DataTable in **Browse**.
-2. Apply a search and/or column filters.
-3. Check the row counter in the status bar below the grid, for example `12 of 480 shown`.
-4. Open **Export** and select **Export Filtered**.
-5. Choose a file name and location. The default folder is the project's `Saved` folder.
+1. Type `Sword` into **Search rows...**.
+2. Set the filter `<` `50` on the column Damage.
+3. Click **Bulk Edit** and choose Damage, **Multiply**, `1.2`, and **Filtered rows**.
+4. Check the list and click **Apply**.
+5. Press **Ctrl+S** to save.
 
-The rows are written in the order shown. The completion message reads **Exported N filtered of M rows**.
-
-### Limitations
-
-- **Export Filtered** is available only while a search or column filter is active. Without a filter, use **Export CSV**.
-- If no row matches, nothing is exported. The export never falls back to all rows.
-- The export format is CSV. Complete DataTables can be exported as CSV, TSV, or DataTable JSON with **Transfer** > **Batch Export...** (see [Import Profiles, Batch Export, and Source Control](19_Import_Profiles_Batch_Export_And_Source_Control.md#batch-export)).
-
-## Quick Numeric Statistics
-
-The statistics bar summarizes one numeric column.
-
-1. Select **Statistics** in the Browse toolbar to show or hide the bar.
-2. Choose a numeric column from the column list.
-
-The bar shows **Count**, **Min**, **Max**, **Sum**, and **Average**, followed by a scope line:
-
-- **Scope: current results, N of M rows** when a search or filter is active
-- **Scope: all N rows** when no filter is active
-
-The values follow the current search and column filters, so you can filter first and then read the statistics for exactly those rows. Statistics are read-only and do not change the DataTable.
-
-### Precision
-
-Integer columns give exact results. For Float and Double columns, **Sum** and **Average** are floating-point approximations and are marked with `~`. Values that are NaN, Infinity, or not a number are skipped and counted in the bar, for example `(2 skipped: NaN/Infinity)`.
-
-If the current results contain no rows, the bar shows **No rows in the current results.**
-
-## Example: Filter, Check, Change, Export
-
-1. Filter the `Damage` column with `>=` `50`.
-2. Open **Statistics**, choose `Damage`, and read the count and average.
-3. Open **Bulk Edit**, choose `Damage`, **Multiply**, `1.1`, **Filtered rows**, and review the preview.
-4. Select **Apply**. Use **Ctrl+Z** if the result is not what you wanted.
-5. Open **Export** and select **Export Filtered** to save exactly those rows as CSV.
-6. Save the DataTable with **Ctrl+S**.
-
-Previous: [Exports, Reports, and Clipboard Data](06_Export.md) · [Documentation Index](INDEX.md) · Next: [Spreadsheet Editing](11_Spreadsheet_Editing.md)
+Previous: [Search, Find and Replace, Columns, and Navigation](04_Search_Filter_Sort.md) · [Documentation Index](INDEX.md) · Next: [Row Operations](17_Row_Operations.md)

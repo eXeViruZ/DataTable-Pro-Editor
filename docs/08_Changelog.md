@@ -1,6 +1,53 @@
-# DataTable Pro Editor Changelog
+# Changelog
 
-This page records the public version history.
+This page lists what changed in every version of DataTable Pro.
+
+## 2.0.0 — 2026-12-29
+
+**Unreal Engine:** 5.6, 5.7, 5.8, and 5.9
+
+Do you come from version 1.3? [Upgrading from 1.3](01_Installation.md#upgrading-from-13) shows how to update and what works differently now.
+
+### Added
+
+- Support for Unreal Engine 5.6.
+- Data Assets, Blueprints with their components, String Tables, level actors, and most other asset types open as tables, next to DataTables. See [Data Assets and Other Assets](20_Data_Assets_And_Other_Assets.md), [Blueprints and Components](21_Blueprints_And_Components.md), [Level and Running Game](22_Level_And_Running_Game.md), and [String Tables and Translations](23_String_Tables_And_Translations.md).
+- [Several tables in one view](02_Browse.md#several-tables-in-one-view).
+- Array elements, map entries, flags, struct members, and translations as columns. See [Split Columns](24_Split_Columns.md).
+- Import from Excel files, the clipboard, or a Google Sheets link. Imports and table rows can create Data Assets. See [Import and Merge](13_Import_And_Merge.md).
+- Export to Excel files.
+- Create, duplicate, batch rename, and delete assets.
+- Live values during Play In Editor, with **Keep in Level...**. See [Running Game](22_Level_And_Running_Game.md#running-game).
+- Saved sheets, row colors, color scales, series fill, calculations in cells, choice lists, thumbnails, and sums of marked cells.
+
+### Improved
+
+- Spreadsheet keys, columns that you can drag, a second sort column, new filters, and a reworked interface.
+- Pasted and imported numbers may use the format of another region, such as `0,9`.
+- Validation, comparison, and snapshots for every kind of table. The command-line checks also cover Data Assets and String Tables.
+
+### Changed
+
+- **Delete** resets a cell. **Ctrl** and **-** deletes rows.
+- Command-line checks now fail for assets that cannot be read, for folders that do not exist, for a named profile that matches nothing, and for misspelled switches.
+- Limits in validation rules need a decimal point. `0,5` was read as 0 and is now reported.
+- **Replace** changes only the text that was found. **Find** skips hidden rows. **Replace All** still includes them.
+- Unknown assets in hard references and unknown Gameplay Tags are refused. Before, they cleared the cell.
+- Rules for assets and String Tables need version 2.0 in the whole team. See [Upgrading from 1.3](01_Installation.md#upgrading-from-13).
+
+### Fixed
+
+- Exports could replace a file without asking.
+- Snapshots left out values of Blueprint structs that were equal to the default. Take new snapshots after the update.
+- Struct values lost zeros, empty texts, and decimals in exports.
+- Typed values were lost when the row scrolled out of view.
+- Undo did nothing for some tables, and **Replace All** stopped after columns were pinned or reordered.
+- Crashes with `//` in asset paths, broken JSON files, and very long names.
+
+### Compatibility
+
+- Unreal Engine 5.6, 5.7, 5.8, and 5.9.
+- Layouts, snapshots, rules, and profiles of earlier versions keep working.
 
 ## 1.3.0 for Unreal Engine 5.9 — 2026-12-17
 
@@ -232,4 +279,4 @@ Initial public documentation for the project-wide DataTable Browse and Diff work
 - Initial documentation targeted Unreal Engine 5.7.
 - Editor-only plugin.
 
-Previous: [Project Settings](07_Settings.md) · [Documentation Index](INDEX.md) · Next: [Troubleshooting, FAQ, and Limitations](09_Troubleshooting_And_FAQ.md)
+Previous: [Project Settings and Files](07_Settings.md) · [Documentation Index](INDEX.md) · Next: [Troubleshooting and FAQ](09_Troubleshooting_And_FAQ.md)

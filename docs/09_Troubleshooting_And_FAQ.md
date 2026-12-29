@@ -1,461 +1,412 @@
-# Troubleshooting, FAQ, and Limitations
+# Troubleshooting and FAQ
 
-This page covers common v1.3.0 usage problems, frequently asked questions, and confirmed product boundaries.
+Look for what you see on your screen. Every answer says why it happens and what to do.
 
-## Paste, Fill, and Clear
+- [Opening Tables](#opening-tables)
+- [Editing Values](#editing-values)
+- [Paste and Previews](#paste-and-previews)
+- [Import](#import)
+- [Level and Running Game](#level-and-running-game)
+- [Pictures and Marks](#pictures-and-marks)
+- [Checks and Command Line](#checks-and-command-line)
+- [Rows, Columns, and Views](#rows-columns-and-views)
+- [Compare, Snapshots, and References](#compare-snapshots-and-references)
+- [Export and Source Control](#export-and-source-control)
+- [Updating the Plugin](#updating-the-plugin)
+- [General Questions](#general-questions)
+- [Still Not Working?](#still-not-working)
 
-### Why Is My Paste Blocked?
+## Opening Tables
 
-The paste preview shows **Apply is disabled** and lists entries with the status **Blocked**. Paste is all-or-nothing: while any target is blocked, nothing is written. The preview opens on the blocked entries, and the **Reason** column explains each one. Common causes:
+### An Entry Is Missing in the List on the Left
 
-- **A value does not fit the column type.** For example text in a numeric column, a decimal number in an integer column, a number outside the range the column can store, an unknown enum value, or a struct text that cannot be read completely. Values are never clamped or guessed. Fix the values in the spreadsheet and copy them again.
-- **An empty clipboard cell targets a column that cannot be empty**, such as a numeric or enum column. Use **Paste Special** with **Skip empty clipboard cells (keep the current values)**, or **Clear Cells** to reset values to their defaults.
-- **The block does not fit the visible rows or columns.** A message says how many rows or columns the paste needs and how many are visible from the start cell. Rows hidden by search or filters and hidden columns are never written, and a paste is never cut off. Clear filters, show columns, start higher up, or add rows first.
-- **A header name does not match** (Paste Special with header matching). Every clipboard header must name exactly one visible column, and no header may appear twice. Show the hidden column or remove the column from the clipboard.
-- **A Text cell has a localization identity.** DataTable Pro does not overwrite localized text with plain text. Edit it in its localization source.
-- **The DataTable changed after the preview.** Nothing is written, and a message asks you to run the operation again.
+- After the start of the editor, the list can show *Unreal is still looking for the assets of this project...* Wait a moment. The list fills by itself. Checks and searches in the whole project also need this to be finished.
+- Look at the search field above the list, and at the button that is chosen. **Favorites**, **Recent**, and **Saved** show only a part.
+- **Data Assets** lists the classes that have at least one asset. Create the first asset of a class in the Content Browser.
+- The list has the content of your project and of the plugins in the project folder. Content of the engine is not listed.
+- Curve Tables, levels, enums, and structs cannot be opened as a table.
 
-See [Spreadsheet Editing](11_Spreadsheet_Editing.md#blocked-cells).
+### Several Tables Do Not Open in One View, or Rows Cannot Be Added There
 
-### Ctrl+V Does Not Change Any Rows
+| What you see | What to do |
+|---|---|
+| *These tables have no column in common* | Open them one by one. Only tables that share at least one column with the same name and type can be shown together |
+| Some columns are missing | The view shows only the columns that all tables have. Open a single table to see the others |
+| **Add Row**, **Duplicate**, and **Delete** are missing | Open the single table to add, rename, move, or delete rows. In the view of several tables, you can only change values |
+| A composite DataTable is refused | Open its parent tables instead |
 
-#### Likely Causes
+To go back to a single table, click it in the list. See [Several Tables in One View](02_Browse.md#several-tables-in-one-view).
 
-- No data cell is active. Paste starts at the active cell.
-- The active column is **Row Name** instead of a data column.
-- The clipboard value is not valid for the destination property type, so the value is refused or the preview shows it as blocked.
-- The preview was closed with **Cancel**.
-- A text cell editor has focus with the caret inside the text, so **Ctrl+V** pasted into that text instead.
+### The Whole Table Is Read-Only
 
-#### Resolution
+*Read-only* below the table means that it is a composite DataTable. Its rows come from other tables. Click **Parent Tables** to open these, and change the rows there.
 
-1. Click a cell in the destination data column.
-2. Select the target rows or a cell range if you want to paste into several cells.
-3. Copy a value that is valid for the property type.
-4. Press **Ctrl+V** and, if a preview opens, select **Paste (n)**.
-5. Check the counters and the active column before retrying.
+## Editing Values
 
-### Clipboard Content Is Rejected
+### A Value Is Refused
 
-Clipboard text must be compatible with the destination property type. For example, a numeric destination requires a valid number with a dot as the decimal separator, and an Enum destination requires a value of that enum.
+DataTable Pro never cuts or guesses a value. The message says why it does not fit, and the old value stays.
 
-Use the normal inline or built-in property editor when a clipboard representation is unclear.
+| Reason | What to do |
+|---|---|
+| The number is outside the allowed range | Point at the title of the column to see the range |
+| The column holds whole numbers, and you typed a decimal number | Type a whole number. Only the results of calculations are rounded |
+| The word is not a value of the enum | Choose from the list in the cell. Several flags are written as `A \| B` |
+| There is no asset with this path | Pick the asset with the arrow in the cell |
+| The project has no such Gameplay Tag | Add the tag to the project first, or choose another one |
+| The value is always needed | Choose another value. This one cannot be empty |
+| It was changed somewhere else in the meantime | The cell shows the new value now. Type yours again if you still want it |
 
-### Decimal Numbers from My Spreadsheet Are Blocked
+### A Number Like 1,234 Is Refused
 
-Spreadsheet applications copy numbers in the format of their language setting. In languages that use a decimal comma, for example German or French, `1.2` is copied as `1,2`. DataTable Pro Editor reads decimal numbers with a dot only, so the paste preview blocks such cells with *Value is not a valid number ... Use a dot as the decimal separator.* Nothing is written while a cell is blocked.
+`1,234` means 1.234 in some countries and 1234 in others. When you type it into a cell, DataTable Pro does not guess. Type `1.234` or `1234`.
 
-To paste decimal numbers, set the spreadsheet (or only the cells) to a language that uses a dot as the decimal separator, or format the cells as text with a dot. Whole numbers are not affected.
+When you paste or import, the other numbers decide what is meant, or else the region that is set on your computer. The preview shows how every number was read. See [Numbers From Another Region](11_Spreadsheet_Editing.md#numbers-from-another-region).
 
-### Delete Removed Text Instead of Clearing the Range
+### I Typed +5, but Nothing Was Added
 
-With a cell range, **Delete** opens **Clear Cells** only while keyboard focus is in the grid but not inside a text field. When a cell's text editor has focus, **Delete** edits the text. Use **Clear Cells...** in the **Cells** menu or the context menu instead.
+`+5` is a number with a sign, so the value is now 5. To add 5, type `+=5`. To subtract 5, type `-=5`. See [Calculate in a Cell](11_Spreadsheet_Editing.md#calculate-in-a-cell).
 
-### The Cell Range Disappeared
+### A Cell Cannot Be Edited
 
-A range ends when you click a cell without **Shift**, choose **End Cell Range**, or when one of its corners is no longer displayed (for example after filtering, hiding a column, or removing a row). After applying a paste, fill, or clear with an active sort or filter, the range also ends because rows can move.
+| Cell | Where to change it |
+|---|---|
+| A text that shows an entry of a String Table | In the String Table. To use another entry, choose it in **Details** |
+| A translation | In Unreal's **Localization Dashboard** |
+| Information from Unreal, for example the number of triangles | Nowhere. It follows from the asset |
+| A property that is read-only in its class | In the class |
+| Objects that belong to the asset | In **Details**, or as own columns with **Columns > Choose Columns...** |
+| A member of an Instanced Struct when the row has another type | Choose the type in **Details** first |
+| A component that comes from a parent Blueprint | In the parent, when the message says that it cannot be changed in the child |
+| A locked actor | See the reasons in [Edit Actors](22_Level_And_Running_Game.md#edit-actors) |
 
-## Import and Merge
+A cell that is only paler than the others can be edited. Its value is not used at the moment, because another setting is off. The tooltip names this setting.
 
-### The File Cannot Be Imported
+### Delete Removed a Row Instead of a Value
 
-When an import cannot start, a dialog titled **Import not possible** names the reason.
+**Delete** sets the marked cells back to their default values. It deletes rows only after you clicked beside a row name. Press **Ctrl+Z** to bring everything back. To delete rows from anywhere in the table, press **Ctrl** and **-**.
 
-- The file must be UTF-8 text (or UTF-16 with a byte order mark). See [Import Not Possible: The File Is Not UTF-8 Text](#import-not-possible-the-file-is-not-utf-8-text).
-- The file needs a row-name column with the header `RowName`, `Name`, `Row Name`, or `---`. A JSON file must contain an array of row objects with a `Name`.
-- A line must not have a value to the right of the last header column. Add a header for that column or remove the value.
-- At least one column of the file must match a column of the DataTable by name.
-- A row name or a column name that appears twice in the file blocks the import. Row names are compared without case.
-- A new row name with characters that are not allowed in row names blocks the import. DataTable Pro does not rename rows.
+### Ctrl+Z Does Not Take a Change Back
 
-See [Import and Merge](13_Import_And_Merge.md).
+These changes cannot be undone:
 
-### Import Not Possible: The File Is Not UTF-8 Text
+- creating, duplicating, renaming, or deleting assets and Blueprints. This is the same in the Content Browser
+- new Data Assets that an import created. **Ctrl+Z** brings back only the values
+- changes in the running game
 
-The file was saved in a legacy code page such as Windows-1252. DataTable Pro refuses it instead of importing special characters as `?`, and nothing is imported. The message names the first invalid byte and its line. Save the file again as UTF-8 text; in Excel, choose **CSV UTF-8**. Then import it again.
+### My Changes Are Gone After I Restarted the Editor
 
-### A Column Was Not Imported
+A change is in the asset at once, but not in its file. Press **Ctrl+S** or click **Save** before you close the editor. For assets, Blueprints, and actors, **Save (n)** shows how many files have unsaved changes.
 
-The preview lists data that is not imported under **Not imported**: columns that do not exist in the DataTable, and JSON `null` values. Check the confirmation to import the rest. Nested JSON values (structs, arrays, sets, and maps) are imported and converted for their column type; a value that does not fit is shown as **Blocked**.
+## Paste and Previews
 
-### Import Is Disabled in the Preview
+### A Value Is Blocked in the Preview
 
-While the **Not imported** list is not empty, check the confirmation *I understand that the data listed under "Not imported" ... stays out of this DataTable.* **Import** is also disabled while any target is **Blocked**.
+The cell cannot take the value. The list says why, for example because a text does not fit into a number column. While a value is blocked, nothing can be written. You can:
 
-## Validation and Data Quality Center
+- cancel, correct the value in the spreadsheet or file, and start again, or
+- turn on the check box **Leave out the … blocked values** below the list. Everything else is then written as one Undo step. The cells of the blocked values stay as they are; in a new row, they get the default value.
 
-### Why Does a Float Value Pass a Range Check Even Though It Is Not Exactly the Bound?
+This is the same for paste, fill, import, **Replace All**, **Bulk Edit**, **Compare**, and **Three-Way Merge**.
 
-A Float column stores single-precision values. For example, a stored `0.2` is `0.20000000298...` in double precision. **Numeric Range** and **Compare Columns** therefore compare Float columns at single precision, so a stored `0.2` equals a bound of `0.2` and is not reported as above a maximum of `0.2`. Double columns are compared at double precision, and integer columns are compared exactly.
+The check box is missing when nothing else is left to change, or when a complete row is blocked, for example because its name is not allowed.
 
-### My Regular Expression Does Not Match
+### Ctrl+V Does Nothing or Pastes Into the Text
 
-A regular expression in **Text Pattern** or **Row Name Pattern** must match the **whole** text, not just a part. `Sword` matches only the text `Sword`, not `Iron Sword`. Use `.*Sword.*` to allow text before and after. Wildcard patterns (without **Regular Expression**) also match the whole text: use `*Sword*`.
+- Click the first target cell. Paste starts at the active cell.
+- When the cursor is inside a text, a single value is pasted at the cursor. Press **Esc** first to replace the whole value.
+- After the message *Nothing was copied: another program is using the clipboard*, copy the cells again.
 
-If the expression itself is invalid, the rule is reported as a rule configuration error.
+### The Paste Needs More Rows or Columns
 
-### Validation Does Not Start: "The asset registry is still discovering assets"
+The copied block is larger than what the table shows from the start cell. DataTable Pro does not cut it off, so nothing is pasted. Clear the search and the filters, show the hidden columns, or start further up.
 
-Right after the editor starts, Unreal Engine may still be scanning the project's assets. DataTable Pro waits for this scan so that every DataTable and every referenced asset is known; otherwise existing assets could be reported as missing. Wait until the scan has finished and select **Validate** again.
+To add new rows by pasting, also copy the headings and the column with the row names. See [Tables With Headings](11_Spreadsheet_Editing.md#tables-with-headings).
 
-### The Commandlet Exits with Code 2
+## Import
 
-Exit code 2 means the run itself is not valid:
+### A File or Link Cannot Be Imported
 
-- a switch is wrong: an unknown `-FailOn` value, a `-Report` file without the extension `.json`, `.csv`, or `.md`, a `-Profile` name that does not exist or is disabled, or `-Paths`/`-Tables` that match no DataTable
-- a report file could not be written
-- **or a rule is configured wrongly** and could not be evaluated, for example a column that does not exist in the row struct or a rule kind that does not suit the column type
+DataTable Pro says what is wrong: in a message with the title **Import not possible**, in red at the top of the options, or in the preview after **Apply is disabled**. Nothing was imported.
 
-The log explains the cause. For a rule configuration error, it ends with `Result: RULE CONFIGURATION ERROR (exit 2)`, and the findings show *Rule configuration: ...*. Fix the rule under **Project Settings > Plugins > DataTable Pro Validation**. A wrongly configured rule always ends with exit code 2, whatever `-FailOn` says, because it checked nothing.
+| Problem | What to do |
+|---|---|
+| The columns are separated with semicolons | Excel saves CSV files like this in some languages. Save the table as an Excel workbook (`.xlsx`) and import that |
+| There is no column with row names | The first line must have the names of the columns. Call the column with the row names `RowName` |
+| The file is not UTF-8 text | In Excel, save it as **CSV UTF-8** or as an Excel workbook |
+| It is an old Excel file (`.xls`), or it has a password | Save it as `.xlsx` without a password |
+| The workbook could not be read | Open it in your spreadsheet program, save it as `.xlsx`, and import it again |
+| The file could not be read | Another program may lock it. Close it there. A workbook that is open in Excel can be imported |
+| None of the columns matches | Compare the headings with the columns of the table. [Export the table](06_Export.md#export-the-table) once to see the names |
+| A row or a column is there twice | Every name may be there only once. Upper and lower case do not count as a difference |
+| A line has more values than there are headings | Give the last column a heading too, or remove the value |
+| A line has no row name | Enter one, or remove the line |
+| The JSON data is not a list of rows | Use the format that Unreal writes when it exports a DataTable as JSON |
 
-See [Command Line and CI](12_Validation_And_Data_Quality_Center.md#command-line-and-ci-dtpvalidate).
+What a file should look like is explained in [Import and Merge](13_Import_And_Merge.md#what-the-file-must-look-like).
 
-### A Profile Does Not Apply to My DataTable
+### A Google Sheets Link Cannot Be Read
 
-- Check that the profile and the rule are **Enabled**.
-- Check **Row Struct**: it must be the row struct of the DataTable, or list the DataTable under **Tables**.
-- If **Path Prefixes** are set, the DataTable must be under one of these folders.
-- When running the commandlet with `-Profile`, only that profile is used.
+DataTable Pro can only read a document that everyone with the link can open. It does not sign in.
 
-### A Table Is Listed as Not Validated
+| Message | What to do |
+|---|---|
+| *Google does not hand out this document* | In Google Sheets, choose **Share** and set **General access** to **Anyone with the link**. Check also that the document and its worksheet still exist |
+| *This link does not lead to a Google Sheets document* | Open the document and copy the address from the browser, or choose **Share > Copy link** |
+| *… only hands out this file after a sign-in* | Download the file and import it from your disk |
+| *The link opens a web page, not a file* | Use the address of the file itself |
+| *… did not answer* | Check the link and your internet connection |
+| *The file is larger than 64 MB* | Download the file and import it from your disk |
 
-The DataTable could not be loaded, has no row struct, or was not checked because the run was cancelled. Such a table is never reported as passed. In the commandlet, it causes exit code 3.
+If you may not share the document, download it as an Excel file and import this file.
 
-### The Quality Results Say "Out of date"
+### Something Was Not Imported
 
-A checked DataTable, an Undo or Redo, or the validation settings changed after the check. Select **Recheck**.
+- **Not imported** in the preview lists what stays out: columns that the table does not have, rows that cannot be added, and cells with an error of the spreadsheet. Correct the heading or the cell and import again.
+- Empty cells do not change anything while **Skip empty cells (keep the current values)** is on.
+- New rows are only added when **Add rows that do not exist yet** is on. For assets, turn on **Create an asset for every row without one**. An import cannot add actors, or rows in a view of several tables.
 
-## Diff (Compare Tab)
+### The Import Button Is Off
 
-### Where Is the Diff Tab?
+- Something is listed under **Not imported**. Turn on the check box that says that this data stays out of the table.
+- Values are blocked. See [A Value Is Blocked in the Preview](#a-value-is-blocked-in-the-preview).
+- The table has all these values already, so there is nothing to import.
 
-The **Diff** tab is now called **Compare**. It works as before. See [DataTable Diff and Selective Diff Apply](05_Diff.md).
+### An Import Profile Does Not Run
 
-### A Text Field Is Listed as Modified, but the Text Looks the Same
+- The file was moved or renamed. Edit the profile and choose the file again. A relative path starts at the project folder.
+- The **Column mapping** names a column that the table does not have, or sends two columns of the file into the same one. Correct it in the profile.
 
-The two rows have the same displayed text but a different localization identity (namespace and key, or string-table reference). Diff compares the stored Text value including this identity. The **Value A** and **Value B** columns show the stored form of the text, where the difference is visible. See [DataTable Diff](05_Diff.md#text-columns-can-show-as-modified-when-the-text-looks-the-same).
+## Level and Running Game
 
-### Every Text Field Is Listed as Modified When I Compare Two Different DataTables
+### My Values Are Gone After I Stopped the Game
 
-Unreal Engine gives each Text value a localization key that belongs to the asset it was created in. When the same data is created separately in two DataTable assets, for example by importing the same JSON file into both, every Text field gets a different key in each asset. Compare and Three-Way Merge compare the stored Text value exactly, so these fields are listed as **Modified** although the displayed text is equal. Numbers, names, enums, and other values are compared as usual.
+This is normal in Unreal: the running game is a copy of the level, and it ends with all its values. DataTable Pro remembers the values you changed, so you can still keep them:
 
-For a comparison of values only:
+1. Open the actors in the table again. The toolbar shows **n Game Changes**.
+2. Choose **n Game Changes > Keep in Level...**.
+3. Check the preview, click **Keep (n)**, and save the level.
 
-- Compare a DataTable with its own snapshot ([Snapshots](18_Snapshots_And_Three_Way_Merge.md)). Snapshots keep the Text identity, so only real changes are listed.
-- Use the filter field to narrow the list to the columns you want to review, and select only those differences for **Apply**.
-- Import & Merge matches a Text cell by its displayed text: a file value that equals the current text is listed as unchanged and the cell keeps its identity ([Import and Merge](13_Import_And_Merge.md)).
+Do this before you close the editor. Only changes that you made in the table, or in a **Details** panel while a table of the running game was open, are remembered. See [Running Game](22_Level_And_Running_Game.md#running-game).
 
-### Apply Refuses the Selected Differences
+### A Value From the Game Cannot Be Kept
 
-- *Row '...' changed since the comparison*: one of the tables changed after **Compare**. Select **Compare** again, check the differences again, and apply.
-- Entries are **Blocked** when the tables use different row structs and a field does not exist in both tables with the same type, or when a row would have to be added. Remove those differences from the selection.
-- When rows would be removed, **Apply** stays disabled until you check the removal confirmation in the preview.
+- The game created the actor, for example the player. There is no actor in the level that could keep the value. Change its Blueprint instead.
+- The variable is not **Instance Editable**. Change its default value in the Blueprint.
+- The actor is in a region of a World Partition level that is not loaded in the editor. Load the region, then choose **Keep in Level...** again.
 
-### Diff Does Not Produce a Useful Comparison
+### An Actor Is Missing in the Table
 
-Diff matches rows by row name and fields by name. When the tables use different row structs, the summary shows **Struct mismatch!** and only fields with the same name are compared.
+- The table shows only actors that are loaded and whose level is visible. In a World Partition level, load the region first.
+- Actors inside a Level Instance are listed while the Level Instance is open for editing.
+- You may have opened only some actors or one class. Click **Level** above the list and choose **All Actors**.
 
-## Editing
+## Pictures and Marks
 
-### A Text Cell Cannot Be Edited Inline
+### I See No Pictures
 
-If you edit a Text cell and DataTable Pro Editor refuses the change with a message about a localization identity, the cell carries a namespace/key, a string-table reference, or generated text. The editor keeps the original value to avoid removing that identity. Change such text in its localization source, for example the string table. Simple and empty text cells stay editable.
+1. Choose **Columns > Medium, with previews** or **Columns > Large, with previews**. **Compact** shows no pictures.
+2. A Data Asset shows the picture of one of its properties: a texture, a material, or a brush whose name contains *Icon*, *Thumbnail*, *Portrait*, or *Image*, or else its mesh. If the class has no such property, there is no picture.
+3. When you see only the icon of a type, the asset is not loaded and its file has no thumbnail. Open the asset once.
 
-### A Complex Property Is Not Editable Inline
+See [Pictures](20_Data_Assets_And_Other_Assets.md#pictures).
 
-Structs, Arrays, Sets, Maps, Object References, Soft Object References, Class References, and Soft Class References use Unreal Engine's built-in property editor.
+### Nothing Is Marked in the Table
 
-Use **Edit...** for the target value. The main table shows a compact preview rather than the full editing interface.
+- Click **Validate** first. The marks start with the first check after you opened DataTable Pro.
+- **Mark in table** on the **Quality** page must be on.
+- Tables with more than 10,000 rows and the values of a running game are not marked. Use the list on the **Quality** page.
+- The column with the problem is hidden. Choose **Columns > Show All**.
+- The check found nothing. The built-in checks do not look into maps, sets, Instanced Structs, the components of Blueprints and actors, and objects inside assets, and an empty value is not a problem for them. When a value must be set, [add a rule](12_Validation_And_Data_Quality_Center.md#add-a-rule).
 
-### Changes Disappear After Reopening the Project
+### A Calculated Column Shows a Code Such as #VALUE
 
-DataTable Pro Editor marks modified DataTables dirty but does not automatically save them.
+The row cannot be calculated. Point at the cell to read the reason. All codes are listed under [Error Values](15_Analyze_And_Calculated_Columns.md#error-values).
 
-Use Unreal Engine's normal save workflow, such as **Ctrl+S**, before closing the editor or project.
+## Checks and Command Line
 
-### Undo After Deleting Multiple Rows
+### My Rule Finds Nothing
 
-Multi-row deletion uses an Unreal Engine transaction. **Ctrl+Z** restores all rows deleted by that transaction.
+- The profile and the rule must be **Enabled**.
+- The profile must be for this table: check **Row Struct**, **Tables**, **Asset Class**, and **String Tables**. If **Path Prefixes** has entries, the asset must be in one of these folders.
+- Look for an error that starts with *Rule configuration:* on the **Quality** page. It says why a rule cannot work, for example because of a misspelled column or a limit such as `0,5` instead of `0.5`.
+- A rule with a condition checks only the rows that meet the condition.
 
-When checking the result, clear filters or search text that could hide restored rows.
+### My Pattern Does Not Match
 
-### A Column Border Moves Faster Than the Pointer
+A pattern must fit the whole text. `Sword` fits only `Sword`, not `Iron Sword`. Write `*Sword*`, or `.*Sword.*` when **Regular Expression** is on.
 
-With Windows display scaling above 100 % or an editor **Application Scale** above 1.0, dragging a column border can move it further than the pointer. This comes from Unreal Engine's column header widget and is not specific to DataTable Pro Editor. Drag in small steps, or use **Columns** > **Reset Layout** to return to the default widths.
+### The Quality Page Says Out of Date or Not Validated
 
-## Filters, Bulk Edit, and Export
+- *Out of date*: data or rules changed after the check. Click **Recheck**.
+- **Not validated**: a table or an asset could not be read, or the check was cancelled. The message says why. Such an asset never counts as passed.
 
-### Column Filters Disappeared
+### The Command-Line Check Fails
 
-Typed column filters are not saved with the table's layout. Set them again after reopening the table or the editor, or save them in a Saved View and apply the view (see [Saved Views](14_Saved_Views_Favorites_And_Search.md#saved-views)).
+| Exit code | Meaning |
+|---|---|
+| 0 | Passed |
+| 1 | The check found problems. Correct the data |
+| 2 | The command or a rule is wrong, for example a folder or a profile that does not exist, or a misspelled switch. Read the message in the log |
+| 3 | A table or an asset could not be read. Look for *Not validated* in the log |
 
-### No Rows Match, or Rows Seem Missing
+Since version 2.0, the check also fails when a folder does not exist, an asset cannot be read, the named profile matches nothing, or a switch is misspelled. A build script that passed with version 1.3 can stop because of this. All details are under [Exit Codes](12_Validation_And_Data_Quality_Center.md#exit-codes).
 
-- Check the filter chips and the `N of M shown` counter in the status bar. Select **Clear All** to remove column filters, and clear the Browse search field.
-- A filter on a hidden column stays active.
-- Select **Reset Layout** or **Show All** only to restore columns; they do not clear filters.
+## Rows, Columns, and Views
 
-### A Column Cannot Be Filtered
+### Rows Seem to Be Missing
 
-Structs, Arrays, Sets, Maps, object and class references, and the **Row Name** column cannot be filtered.
+- The line below the table says, for example, `12 of 480 rows`. A search or a filter is active. Clear the field **Search rows...**, and click **Clear All** beside the filters.
+- You opened only some assets. Click the class in the list on the left to see all of them.
+- Another tool changed the table. Click the reload icon in the second toolbar line.
+- In a String Table, only the first of two keys is shown when they differ only in upper and lower case.
 
-### A Filter Is Not Applied
+### A Column Is Missing
 
-The filter menu shows a message when the value is incomplete or not valid for the column, for example a non-number in a numeric filter or a decimal in an integer filter. Correct the value and select **Apply**.
+- It is hidden. Choose **Columns > Show All**, or click its name in the **Columns** menu.
+- In tables of assets, Blueprints, and actors, not every property is a column at first. Choose **Columns > Choose Columns...**.
+- It is split into its parts. Open **Columns > Split into Columns** and uncheck it.
 
-### Bulk Edit Is Disabled or Blocked
+### My Filters Are Gone
 
-- **Bulk Edit** is disabled when the table has no writable numeric column.
-- Choose a scope under **Apply to**. **Selected rows** with no selection changes nothing.
-- If the status shows **Blocked**, a result would overflow or be clamped by the column type. Nothing is applied while any cell is blocked. Choose a smaller value or fewer rows.
-- If the DataTable changed after the preview, nothing is applied. Open the dialog again.
-- To revert an applied bulk edit, press **Ctrl+Z**.
+Search, filters, and sorting end when you open another table. To keep them, [save a view](14_Saved_Views_Favorites_And_Search.md#save-a-view).
 
-### Export Filtered Is Disabled
+### A Saved View Is Not There or Not Complete
 
-**Export Filtered** requires an active search or column filter and at least one matching row. Use **Export CSV** to export all rows.
-
-### Statistics Look Slightly Off
-
-For Float and Double columns, Sum and Average are floating-point approximations, marked with `~`. NaN and Infinity values are skipped.
-
-### Complete DataTable JSON Export
-
-Use **Transfer** > **Batch Export...** and choose **DataTable JSON**. It writes one file per selected DataTable in Unreal Engine's DataTable JSON format. See [Batch Export](19_Import_Profiles_Batch_Export_And_Source_Control.md#batch-export).
-
-Available outputs are:
-
-- complete loaded DataTable to CSV
-- filtered rows to CSV
-- one or more complete DataTables to CSV, TSV, or DataTable JSON (**Batch Export**)
-- cell ranges copied as tab-separated text
-- individual row copied as CSV
-- Diff results exported to CSV or JSON
-- validation reports exported to JSON, CSV, or Markdown
-
-DataTable JSON files can be imported with **Import...**.
-
-### Batch Export Did Not Replace a File
-
-- The file differs from the new content, but **Replace existing files that differ** was off. The file is reported as **Not overwritten**. Turn the option on, select **Check**, and **Export** again.
-- The file is read-only, for example because it is checked in to source control. Read-only files are never changed. Check the file out or make it writable.
-
-### Batch Export Wrote Nothing
-
-The tables or the files changed after the last **Check**. DataTable Pro then writes nothing and shows the updated list. Review it and select **Export** again. Changing the selection, the folder, or the format also discards the last check; select **Check** first.
-
-### Calculated Columns Are Missing in My Export
-
-Calculated columns are never written into the DataTable and are not part of **Export CSV**, **Export Filtered**, **Batch Export**, or copied cells. **Copy Summary** in the **Analyze** tab copies the statistics of a calculated column.
-
-## Saved Views, Favorites, and Search
-
-### My View Is Not Offered for Another DataTable
-
-A view is offered for every DataTable with the same row struct as the table it was saved from. Tables with another row struct need their own views.
-
-### A View Was Applied Without Some Columns
-
-The table has no column with that name (for example after a column was renamed or removed), or the column cannot be filtered. The notification names the columns. Update the view with **Update with Current View** if the new layout is correct.
-
-### A Project View Was Not Saved
-
-- `Config/DataTablePro/SharedViews.json` is read-only, for example because it is not checked out. Check it out or make it writable, then save again. DataTable Pro never makes files writable itself.
-- The file was written by a newer version of DataTable Pro or is not valid JSON. The **Views** menu shows the problem. DataTable Pro does not change the file until it is fixed or removed.
+- A view is offered for tables with the same row struct or asset class. Other tables need their own view.
+- When a message says that columns were not applied, the table does not have these columns any more. Set up the view again and choose **Update with Current View**.
+- When a view could not be saved, the file may be read-only. Check out `Config/DataTablePro/SharedViews.json` in source control and save the view again.
 
 ### My Teammates Do Not See My View
 
-**My Views** are stored for you only, in `Saved/DataTablePro/Workspace.json`. Save the view with **Save as Project View...** and check in `Config/DataTablePro/SharedViews.json`. After a teammate updated the file through source control, select **Views** > **Reload View Files**.
+**My Views** are only for you. Choose **Views > Save as Project View...** and check in the file `Config/DataTablePro/SharedViews.json`. After your teammates have the new file, they choose **Views > Reload View Files**.
 
 ### Pinned Columns Scroll Out of View
 
-Pinned columns are moved to the front, directly after **Row Name**, but they are not frozen. They scroll horizontally with the other data columns.
+Pinned columns stand right after the row names, but they scroll with the others. Only the row names always stay in view.
 
-### The Search Result Says It Is Incomplete
+### A Column Border Moves Faster Than the Pointer
 
-- The search stopped at 10,000 matches. Make the search text more specific, use **Whole cell**, or narrow the scope.
-- The search was cancelled.
-- The Asset Registry was still scanning the project. Search again when the scan is complete.
-- Some assets could not be loaded as DataTables. The status names the first one.
+This can happen when Windows or the editor is scaled above 100 %. It comes from Unreal Engine. Drag in small steps, or choose **Fit Column to Content** in the menu of the column.
 
-## Analysis, Calculated Columns, and Formatting
+### Rows Cannot Be Moved
 
-### A Calculated Column Shows #VALUE, #DIV/0, or Another Code
+The table must show its real order. End the sorting, and clear the search and the filters. Assets, Blueprints, actors, and several tables in one view have no order that you could change. See [Move Rows](17_Row_Operations.md#move-rows-in-the-table-order).
 
-The cell shows an error code instead of a number. Hover the cell to see the reason. For example, `#VALUE` means that a referenced value is missing or not a number, and `#DIV/0` means a division by zero. Use `if()` or `iferror()` in the formula to handle such rows, for example `if(Cooldown == 0, 0, Damage / Cooldown)`. See [Error Values](15_Analyze_And_Calculated_Columns.md#error-values).
+### The Search in Many DataTables Is Not Complete
 
-### I Cannot Apply My Calculated Columns
+The **Search** page stops at 10,000 matches. Use a longer text, or choose fewer DataTables. It searches only DataTables. For other tables, use **Search rows...** in **Browse**.
 
-**Apply** is disabled while any calculated column has an error, for example an unknown column name, a single `=` instead of `==`, a name that is already used by a row struct column, or a circular reference. Select the column in the list to see its error.
+## Compare, Snapshots, and References
 
-### I Cannot Edit a Nested Struct Member as Its Own Column
+### A Text Is Listed as Modified, but It Looks the Same
 
-Values inside nested structs, such as `Stats.Attack`, can be read by the Balance Analyzer, calculated columns, and conditional formatting, but they are not separate editable columns. Edit them through the struct column and **Edit...**. To see the value as a column, add a calculated column with the formula `Stats.Attack`.
+The two texts use different entries of a String Table or different translation keys. See [Text Columns](05_Diff.md#text-columns-can-show-as-modified-when-the-text-looks-the-same).
 
-### My Calculated Columns or Formatting Rules Are Gone for My Teammates
+### Differences Cannot Be Applied
 
-Calculated columns and formatting rules are stored with the table's layout for you. To share them, save a Project View.
-
-### The Analyze Tab Says the Table Changed
-
-*The table changed since this calculation.* means that the DataTable was edited after the statistics were calculated. Select **Refresh**.
-
-### A Formatting Rule Colors a Different Column
-
-A rule on a nested struct member tints its struct column, because the nested value has no column of its own. When several rules match a cell, the first rule wins.
-
-## References
-
-### A Reference I Know About Is Not Listed
-
-The References tab is a static scan of saved assets and is not guaranteed to be complete. It cannot find rows chosen in C++ code, row names built at runtime, row names stored as plain text, config files, Blueprint component templates, instanced sub-objects, and assets the Asset Registry does not list as referencers. At most 500 referencing assets are inspected. See [What the Scan Cannot Find](16_References.md#what-the-scan-cannot-find).
-
-### Why Is a Blueprint Node Listed as Dynamic (runtime)?
-
-The node's `RowName` pin is connected, or the node chooses the row through another input, so the row is only known at runtime. DataTable Pro cannot tell which row it uses. Such entries stay visible under every row filter.
-
-## Row Operations
-
-### Move Up, Move Down, or Store Sorted Order Is Disabled
-
-- **Move Up**, **Move Down**, **Move to Top**, and **Move to Bottom** need the table order on screen: clear the column sort and the search and filters.
-- **Store Sorted Order in Table** needs a column sort and no hidden rows.
-- No row is selected (for the move entries).
-
-### Row Operations Are Not Available for This Table
-
-The DataTable is a composite DataTable. Its rows come from its parent tables. Edit the parent tables instead.
-
-### The Rename Was Refused
-
-- A new name has a problem: it is empty, too long, `None`, contains characters that are not allowed, or another row has it or would get it. The preview shows the problem per row.
-- *A reference changed since the preview*: a listed row handle changed after the reference search. Select **Search Again** and rename again. Nothing was renamed.
-
-### After Renaming Rows, a Blueprint or Code Still Uses the Old Name
-
-A rename updates only row handles in DataTables, and only when **Update row handles in DataTables (same Undo step)** is on. Blueprint nodes and defaults, other assets, `Name` and `String` values, C++ code, and config files are never rewritten. Use the **Manual follow-up** list (**Copy List**) and check the places the scan cannot find. Press **Ctrl+Z** to undo the whole rename if needed.
-
-## Snapshots and Three-Way Merge
-
-### Where Are Snapshots Stored, and Are They Shared?
-
-Snapshots are local files under `Saved/DataTablePro/Snapshots` in the project folder. They are not assets, are not added to source control, and are not packaged. **Open Folder** in the **Snapshots** tab shows them.
-
-### A Restored Column Still Shows the Current Value
-
-The column was added or its type changed after the snapshot was taken. Such columns show the current values and are never restored from the snapshot. The summary in the **Compare** tab lists them.
+- A table changed after the comparison. Click **Compare** again.
+- The preview shows blocked values. Turn on **Leave out the … blocked values**, or cancel and remove the check marks of these lines.
+- Rows will be removed. Turn on the check box in the preview that confirms this.
+- A snapshot never changes. Use **Apply n to B...** to bring its values into the table.
+- The two tables use different row structs. Then only columns with the same name and type can be copied, and no rows can be added.
 
 ### A Snapshot Cannot Be Opened
 
-- It was written by a newer engine version or a newer version of DataTable Pro.
-- It belongs to another DataTable or uses another row struct.
-- The file is damaged. The list shows it as *unreadable* with the reason.
+- A newer version of Unreal Engine or DataTable Pro wrote it.
+- It belongs to another table.
+- The file is damaged.
 
-### Apply to A Is Disabled When Comparing a Snapshot
+Snapshots are files on your computer. They are not part of source control. See [Where Snapshots Are Stored](18_Snapshots_And_Three_Way_Merge.md#where-snapshots-are-stored).
 
-Snapshots are read-only. Select the differences and use **Apply n to B...** to restore them into the current table.
+### Two People Changed the Same Table
 
-### The Merge Says the Tables Changed Since the Analysis
+Use a [Three-Way Merge](18_Snapshots_And_Three_Way_Merge.md#three-way-merge). It needs a snapshot from before both of you made changes.
 
-A table changed after **Analyze**. The list was updated and nothing was applied. Review the list (your choices are kept where the items still match) and select **Preview and Apply...** again.
+### A Reference Is Not Listed
 
-## Import Profiles and Source Control
+The search looks at saved assets. It cannot find rows that C++ code or config files name, or names that are put together while the game runs. See [What the Scan Cannot Find](16_References.md#what-the-scan-cannot-find).
 
-### A Profile Cannot Be Run
+### Something Still Uses the Old Row Name
 
-- *The file of profile '...' was not found*: the file was moved or renamed. Edit the profile and choose the file again. Relative paths start at the project folder.
-- The profile maps a file column to a column the table does not have, or two file columns would be imported into the same column. Edit the profile mapping.
+A renaming updates only row handles in DataTables, and only when you searched for references first. Change Blueprints, other assets, and code yourself. See [Rename Rows](17_Row_Operations.md#rename-rows).
 
-### Check for Changes Shows Not Imported Yet
+## Export and Source Control
 
-No import was applied through this profile yet. The record is updated only after an import through the profile was applied with **Import (n)**.
+### A File Was Not Written
 
-### The Source-Control Status Is Unknown or Check Out Is Disabled
+- It is open in another program, such as Excel. Close it there.
+- **Batch Export** says *Differs from the file*. Turn on **Replace existing files that differ** and click **Export** again.
+- **Batch Export** says *Read-only, skipped*. Check out the file in source control, and click **Check** again.
+- **Batch Export** shows a new list instead of writing. A table or a file changed after the check. Look at the list and click **Export** again.
+- The table is too large for an Excel worksheet. Export it as CSV or JSON.
 
-- *Source control: not connected*: no source-control provider is connected in the Unreal Editor.
-- *Source control: state not known yet (Refresh Status)*: select **Refresh Status**, then open the **Transfer** menu again.
-- The provider reports that the DataTable cannot be checked out now, for example because another user has it checked out.
+### Calculated Columns Are Not in the File
 
-DataTable Pro only reads the status and, on request, passes a check-out to your provider. It never submits, reverts, or syncs files.
+Calculated columns are only shown. To export the results, write them into a normal column first, for example with `=Damage/Cooldown` and **Ctrl+Enter**.
+
+### The Source Control State Is Not Known
+
+- *not connected*: connect Unreal with your source control first.
+- *state not known yet*: choose **Transfer > Refresh Status**, then open the menu again.
+- **Check Out...** is off when nothing can be checked out, for example because the files are checked out already, or because your source control does not use check-outs.
 
 ## Updating the Plugin
 
 ### UPG-1: Build Errors After Updating a Copy in the Project Plugins Folder
 
-**Applies to:** a copy of DataTable Pro Editor in your project's `Plugins` folder, for example a manually supplied package. An installation into the engine through Fab is not affected.
+**Applies to:** a copy of DataTable Pro in the `Plugins` folder of your project. An installation into the engine with Fab is not affected.
 
-**Symptom:** after replacing the old version with the new one, the project fails to compile or link, for example with `EditorValidatorBase.h` not found or unresolved `FJsonValue` symbols.
+**Symptom:** the project does not compile or link after the update. For example, `EditorValidatorBase.h` is not found, or `FJsonValue` symbols are unresolved.
 
-**Cause:** This is not a defect of the new version. Unreal Engine can reuse stale build data of the old version. That data is in the old plugin folder and in the project's own `Intermediate` folder. Extracted files keep their original dates, so the build tools may not notice that the plugin's build rules changed. Deleting only the old plugin folder is not enough.
+**Cause:** Unreal Engine uses old build data of the previous version. This data is in the old plugin folder and in the `Intermediate` folder of the project. Extracted files keep their dates, so the build tools do not notice the change.
 
-**Resolution:**
-
-The update itself (required for every update):
+**Solution:**
 
 1. Close the Unreal Editor.
-2. Delete the old `DataTablePro` folder in the project's `Plugins` folder.
-3. Copy or extract the new version into the `Plugins` folder.
+2. Delete the old `DataTablePro` folder in the `Plugins` folder of the project.
+3. Copy the new version into the `Plugins` folder.
+4. Delete the `Intermediate` folder of the project, beside the `.uproject` file. It contains only generated data. Do not delete `Content`, `Config`, `Source`, or `Saved`.
+5. Build the project again and open it.
 
-Cleanup of generated build data (fixes this error):
+## General Questions
 
-4. Delete the project's `Intermediate` folder (next to the `.uproject` file). It only holds generated build data and is created again. Do not delete `Content`, `Config`, `Source`, or `Saved`.
-5. Rebuild and open the project.
+**Which engine versions and platforms are supported?**
+Unreal Engine 5.6, 5.7, 5.8, and 5.9 on Win64, Mac, and Linux. There is one package for each engine version.
 
-## General
+**Does anything of DataTable Pro go into my game?**
+None of its code or assets. It is an editor-only plugin. Unreal can copy its two settings files into the package; see [Settings Files in a Packaged Game](07_Settings.md#settings-files-in-a-packaged-game).
 
-### Version Compatibility
+**What happens to my data when I remove the plugin?**
+Nothing. Your data is in normal Unreal assets that work without DataTable Pro.
 
-DataTable Pro Editor v1.3.0 supports Unreal Engine 5.7, 5.8 and 5.9. Install the package that matches your engine version. On Unreal Engine 5.7, version 1.3.0 also contains the workflows added in version 1.2.0.
+**Is anything saved automatically?**
+No. Nothing is saved until you save. One exception comes from Unreal: when you rename an asset, the assets that use it may be saved with it.
 
-### The Row I Need Is Hidden
+**Can I create a new DataTable with DataTable Pro?**
+No. Create the DataTable in the Content Browser and open it then. Data Assets and Blueprints can be created in DataTable Pro.
 
-- Clear Browse search or filtering.
-- Use **Ctrl+G** to open Jump to Row.
-- Check individual column visibility only when the row is visible but the required field is hidden.
-- Use **Show All** or **Reset Layout** to restore columns.
+**Does a table stay connected with a Google Sheets document?**
+No. The document is read when you import it, and it is never changed. To import it again with one click, use an [import profile](19_Import_Profiles_Batch_Export_And_Source_Control.md#import-profiles).
 
-Find and Replace still searches the loaded DataTable, including rows hidden by Browse search or filtering. Spreadsheet operations never write hidden rows.
+**Does DataTable Pro need the internet?**
+Only to import from a link.
 
-## Known Limitations
+**Does a check repair my data?**
+No. It only shows what is wrong.
 
-- Complete DataTable JSON export is available only through **Batch Export**.
-- Individual-row JSON export is not available.
-- Complex values are edited through the built-in property editor rather than directly inline.
-- Changes require manual saving through Unreal Engine.
-- Property support is documented by supported workflows and examples; it is not described as universal support for every Unreal Engine property type.
-- Typed column filters are not saved with the layout (only in Saved Views), and each column has one active filter.
-- Bulk Edit works on numeric, writable columns only.
-- Inline editing and multi-cell writes of Text cells with a localization identity are refused.
-- A cell range is one rectangle and cannot include the **Row Name** column. Paste and fill never add rows.
-- Import and Merge never removes or renames rows. Import files must be UTF-8 text (or UTF-16 with a byte order mark).
-- Validation reports problems but never repairs them. The **Quality** tab checks DataTables under `/Game`.
-- Selective Diff Apply cannot add rows between tables with different row structs.
-- Pinned columns are shown first but are not frozen; they scroll horizontally with the other data columns.
-- Nested struct members can be analyzed, used in formulas, and formatted, but they are not separate editable columns.
-- Calculated columns are read-only, are never written into the DataTable, and are not exported.
-- The References tab and the reference search of Rename Rows are static scans and are not guaranteed to be complete. At most 500 referencing assets are inspected.
-- Rename Rows updates row handles in DataTables only. Blueprints, other assets, `Name` and `String` values, C++ code, and config files are never rewritten.
-- Row operations and Three-Way Merge are not available for composite DataTables.
-- Snapshots are local files: they are not added to source control and not packaged. Deleting a snapshot cannot be undone.
-- Search across DataTables stops at 10,000 matches and does not search calculated columns.
-- DataTable Pro does not sync, submit, or revert files and does not ask for account credentials. Source control is used only through the provider connected in the Unreal Editor, for the status and an explicit check-out.
+**What changed for users of version 1.3?**
+See [Upgrading from 1.3](01_Installation.md#upgrading-from-13).
 
 ## Still Not Working?
 
-Provide the following information through Discord or email:
+Write to us on [Discord](https://discord.gg/vgpmnN6nCR) or by [email](mailto:Tom.Hanke.Official@web.de). Please tell us:
 
-- DataTable Pro Editor version
-- Unreal Engine version
-- operating system
-- the affected DataTable row struct
-- exact reproduction steps
-- screenshots of the panel, the preview, and any notification
-- for validation problems: the exported report or the commandlet log and exit code
-- whether the issue remains after reopening the editor
+- the version of DataTable Pro Editor and of Unreal Engine, and your operating system
+- the kind of table: DataTable, Data Assets, Blueprints, actors, or String Table
+- the steps that lead to the problem
+- the text of the message, or a screenshot of the panel or the preview
+- for a check: the exported report, or the log and the exit code of the command line
+- whether it still happens after you restarted the editor
 
-Support:
-
-- [Discord Support and Community](https://discord.gg/vgpmnN6nCR)
-- [Email Support](mailto:Tom.Hanke.Official@web.de)
-
-Previous: [Changelog](08_Changelog.md) · [Documentation Index](INDEX.md) · [Repository README](../README.md)
+Previous: [Changelog](08_Changelog.md) · [Documentation Index](INDEX.md)

@@ -1,94 +1,128 @@
 # Search, Find and Replace, Columns, and Navigation
 
-This page covers row filtering, table-wide Find and Replace, sorting, column layouts, Jump to Row, refresh, and row counters.
+This page explains how to find rows and values, replace text, sort, and arrange the columns.
 
-## Browse Search and Filtering
+## Search Rows
 
-The Browse search field (**Search rows...**) filters the displayed rows as you type.
+Type into **Search rows...** above the table. The table then shows only the rows that contain the text, in their name or in a value. Upper and lower case do not matter.
 
-- Search across **All Columns** or choose a specific column.
-- Clear the search field to restore the full displayed result set.
-- Filtering changes what is displayed; it does not remove rows from the loaded DataTable.
-- Search can be combined with typed column filters from the column header drop-down arrows. A row is shown only when it matches the search and all active column filters. See [Column Filters, Bulk Edit, Filtered Export, and Statistics](10_Filters_Bulk_Edit_And_Statistics.md).
-- Column filters are not saved with the column layout. They can be saved in a Saved View (**Views**).
-- To search across several DataTables, use the **Search** tab (see [Saved Views, Column Order, Favorites, and Search](14_Saved_Views_Favorites_And_Search.md#search-across-datatables)).
-- Spreadsheet operations (paste, Fill Down, Fill Right, Clear Cells) only write rows that are currently displayed. Rows hidden by search or filters are never written by them. See [Spreadsheet Editing](11_Spreadsheet_Editing.md).
+To search in one column only, choose it in the list beside the field instead of **All Columns**.
+
+Clear the field to see all rows again. The line below the table shows how many rows are left, for example `12 of 480 rows`.
+
+- To compare numbers, choose enum values, or combine several conditions, use [column filters](10_Filters_Bulk_Edit_And_Statistics.md#column-filters).
+- To search in many DataTables at once, use the [Search page](14_Saved_Views_Favorites_And_Search.md#search-across-datatables).
 
 ## Find and Replace
 
-Press **Ctrl+F** to open Find and Replace for the loaded DataTable.
+Press **Ctrl+F**. A bar opens above the table.
 
-Available controls include:
+### Find
 
-- **Match Case**
-- **Previous** and **Next** (tooltips: *Previous Match (Shift+F3)*, *Next Match (F3)*)
-- **Replace**
-- **Replace All**
-- Search across all columns or a selected column
+1. Type the text into **Find:**.
+2. Choose a column under **In:**, or keep **All Columns**.
+3. Press **F3** for the next match and **Shift+F3** for the previous one.
 
-Keyboard navigation:
+The bar shows which match you are at, for example `3 of 17`. Find goes only to matches that you can see. Matches in filtered rows and hidden columns are counted: `17 matches, 5 hidden`.
 
-- **F3**: next result
-- **Shift+F3**: previous result
-- **Escape** (while the Find bar has focus): close Find and Replace
+Turn on **Match Case** when upper and lower case matter. Row names are never searched.
 
-Find and Replace operates across the loaded DataTable, including rows currently hidden by Browse search or filtering. **Replace All** opens a preview of every matching cell and applies only when all of them are valid, as one Undo step. Review the selected column and replacement text before applying.
+### Replace
+
+Type the new text into **Replace:** and click one of these:
+
+- **Replace** changes the current match and goes to the next one.
+- **Replace All** shows a preview of all changes. Click **Apply** to write them as one Undo step.
+
+Only the text that was found is replaced. The rest of the value stays. For example, replacing `Iron` with `Steel` turns `Iron Sword` into `Steel Sword`.
+
+**Replace All** also changes matches in filtered rows and hidden columns. The preview lists every cell with its current value, its new value, and a status:
+
+| Status | Meaning |
+|---|---|
+| **Will change** | The cell gets the new value |
+| **Unchanged** | The value stays the same |
+| **Blocked** | The cell cannot take the new value. **Reason** says why |
+
+While a cell is blocked, **Apply** is off. You have two ways to go on:
+
+- Turn on the check box **Leave out the … blocked cells**. These cells stay as they are, and all others are changed.
+- Click **Cancel**. Then choose one column under **In:**, or make the search text longer, so that the blocked cells are not found any more.
+
+Matches in read-only columns are left out. The preview shows how many.
+
+To rename rows, use [Rename Rows](17_Row_Operations.md#rename-rows).
 
 ## Column Sorting
 
-Click a sortable column header to change the displayed order.
+Click the title of a column to sort by it. The first click sorts ascending, the second descending, and the third ends the sorting.
 
-Numeric columns sort by numeric value. Text-based columns sort by their displayed text. Sorting changes the view and does not rewrite the underlying DataTable row order. To store the sorted order in the DataTable, use **Rows** > **Store Sorted Order in Table** (see [Row Operations](17_Row_Operations.md#move-rows-in-the-table-order)).
+To sort rows with the same value by a second column, **Shift+click** the title of that column.
+
+Sorting changes only what you see. To store the order in the DataTable, use **Rows > Store Sorted Order in Table**. See [Move Rows in the Table Order](17_Row_Operations.md#move-rows-in-the-table-order).
 
 ## Column Management
 
-Open the **Columns** menu to manage the current Browse layout.
+### The Column Menu
 
-- Toggle individual data columns.
-- Use **Show All** to make every data column visible.
-- Use **Reset Layout** to restore the default column widths and visibility, the row struct column order, and no pinned columns. Calculated columns and formatting rules are kept.
-- Use **Calculated Columns...** and **Conditional Formatting...** to add read-only formula columns and cell tints. See [Balance Analyzer, Calculated Columns, and Conditional Formatting](15_Analyze_And_Calculated_Columns.md).
-- Use **Arrange and Pin** to change the column order and to pin columns so that they are shown first. See [Saved Views, Column Order, Favorites, and Search](14_Saved_Views_Favorites_And_Search.md#column-order-and-pinned-columns).
-- Column layout is persisted separately for each DataTable.
-- The **Row Name** column always remains visible.
+Click the arrow in the title of a column, or right-click the title:
 
-To save a complete view (search, column filters, sort, and columns) under a name, use **Views**. See [Saved Views, Column Order, Favorites, and Search](14_Saved_Views_Favorites_And_Search.md#saved-views).
+| Entry | What it does |
+|---|---|
+| **Sort Ascending**, **Sort Descending** | Sorts by this column. Choose the entry again to end the sorting |
+| **Fit Column to Content** | Makes the column as wide as its name and values need |
+| **Fit All Columns** | Does the same for every column |
+| **Color Scale** | Tints the numbers from the lowest to the highest. See [Colors](15_Analyze_And_Calculated_Columns.md#color-scale) |
+| **Color Rows by Value** | Gives every row the color of its value in this column. See [Colors](15_Analyze_And_Calculated_Columns.md#color-rows-by-value) |
+| **Show Previews** | Makes all rows taller and shows a picture of every asset. Choose it again for compact rows |
+| **Pin Column**, **Unpin Column** | Keeps the column at the front, right after the row names |
+| **Hide Column** | Hides the column |
+| Entries to split the column | See [Split Columns](24_Split_Columns.md) |
+| **Filter** | See [Column Filters](10_Filters_Bulk_Edit_And_Statistics.md#column-filters) |
 
-Hidden columns are never written by spreadsheet operations. A paste fills the visible columns in the order shown, so a hidden column is skipped. With **Paste Special** header matching, a clipboard column whose name belongs to a hidden column blocks the paste. Show the column first if it should receive values.
+The entries depend on the type of the column.
 
-## Jump to Row
+### Move, Resize, and Hide Columns
 
-Press **Ctrl+G** to open Jump to Row.
+- **Move a column:** drag its title to the new place. You can also use **Columns > Arrange and Pin**.
+- **Change its width:** drag the right edge of the title.
+- **Show or hide a column:** open **Columns** and click the name of the column. **Show All** shows all of them.
+- **Choose other columns:** in tables of assets, Blueprints, and actors, use **Columns > Choose Columns...**.
 
-1. Enter the target Row Name.
-2. Confirm the request.
-3. Browse selects the matching row and scrolls it into view.
+Calculated columns always stay at the end.
 
-Diff results and Data Quality Center findings also return to Browse: a Diff result selects the corresponding row, and a finding opens the corresponding cell.
+### Reset the Layout
 
-## Manual Refresh
+**Columns > Reset Layout** brings back the widths, the order, the hidden and pinned columns, and the split columns that the table had at first. Calculated columns and formatting rules stay.
 
-Use the refresh icon (tooltip: *Reload rows from disk*) to reload the current DataTable view when external changes are not yet represented in the panel. Save pending edits before refreshing when necessary.
+DataTable Pro remembers the layout for each table and only for you. To keep several layouts or to share one with your team, save a view. See [Saved Views](14_Saved_Views_Favorites_And_Search.md#saved-views).
 
-## Row Counters
+### What the Title Shows
 
-Browse displays:
+Point at a title to see the type of the column, its description, its unit, and the range of allowed values. Small icons show that the column is sorted, filtered, or pinned.
 
-- the number of rows currently displayed after search or column filters, shown in the status bar below the grid as `N of M shown` while a filter is active
-- the number of currently selected rows, shown as `N selected`
-- the size of the active cell range, shown as `rows × columns cells`
-- the total number of rows, shown as `N rows`
+## Go to Row
 
-Use these counters to verify the target scope before multi-row duplication, deletion, paste, fill, or clear.
+1. Press **Ctrl+G**.
+2. Type the name of the row, or a part of it.
+3. Press **Enter**.
+
+When a search or a filter hides the row, it is ended so that you can see the row.
+
+## Reload
+
+Click the reload icon in the second toolbar line to read the rows again, for example after another tool changed the DataTable.
 
 ## Related Shortcuts
 
 | Shortcut | Action |
 |---|---|
 | Ctrl+F | Open Find and Replace |
-| F3 | Find next |
-| Shift+F3 | Find previous |
-| Escape | Close Find and Replace (while the Find bar has focus) |
-| Ctrl+G | Jump to Row |
+| F3, Shift+F3 | Next and previous match |
+| Esc in the Find bar | Close the bar |
+| Ctrl+G | Go to a row |
+| Click a title | Sort by the column |
+| Shift+click a title | Sort equal rows by this column |
+| Shift + mouse wheel | Scroll the columns |
 
-Previous: [Property Editing and Row Workflows](03_RowEditor.md) · [Documentation Index](INDEX.md) · Next: [DataTable Diff and Selective Diff Apply](05_Diff.md)
+Previous: [Split Columns](24_Split_Columns.md) · [Documentation Index](INDEX.md) · Next: [Column Filters, Bulk Edit, and Statistics](10_Filters_Bulk_Edit_And_Statistics.md)

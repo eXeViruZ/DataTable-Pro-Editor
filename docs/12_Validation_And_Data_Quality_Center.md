@@ -1,322 +1,294 @@
 # Validation and Data Quality Center
 
-Version 1.3.0 checks DataTables for data problems: missing values, numbers out of range, duplicate keys, broken row and asset references, and more. You describe the rules once in Project Settings, and DataTable Pro applies them in three places:
+DataTable Pro finds problems in your data: broken references, numbers out of range, missing values, duplicate keys, and more. It checks DataTables, Data Assets, Blueprints, String Tables, and the actors of a level.
 
-- the **Quality** tab of the DataTable Pro panel (the **Data Quality Center**)
-- Unreal Engine's own Data Validation, for example when assets are validated in the editor
-- the `DTPValidate` commandlet for build scripts and continuous integration (CI)
+You can check in three places:
 
-All three use the same rules and produce the same findings for the same data.
+- on the **Quality** page of DataTable Pro
+- in Unreal's own Data Validation
+- on the command line, for example on a build server
 
-## Validation Never Changes Data
+All three use the same rules. A check only reads. It never changes or repairs data.
 
-- Validation only reads DataTables. It never edits, transacts, marks dirty, or saves a table.
-- There is no automatic repair. Every finding is a hint for you to fix the data yourself, for example by jumping to the cell from the Quality tab.
-- Rules are declarative settings. They cannot contain scripts or code.
-- Tables that are not loaded yet are loaded for reading only.
-- For the same data and the same settings, the results and reports are identical from run to run.
+## Check a Table
+
+1. Open the table in **Browse** and click **Validate**. The **Quality** page opens and checks the table.
+2. Double-click a finding, or select it and press **Enter**. **Browse** opens the table and goes to the cell.
+3. Correct the value.
+4. Go back to the **Quality** page and click **Recheck**.
+
+## Marks in the Table
+
+After the first check, the table itself shows what is wrong:
+
+- A cell with a problem has a colored mark: red for an error, yellow for a warning, blue for an info.
+- Its tooltip says what is wrong. When you click the cell, the line below the table says it too.
+- A problem with the name of a row marks the name.
+- The marks follow your changes. When the value is right, the mark goes away. When you enter a wrong one, a mark appears.
+- Every table that you open after the check is marked too.
+
+**Mark in table** on the **Quality** page turns the marks off and on. After you closed and opened DataTable Pro again, the marks come back with the next check.
+
+Tables with more than 10,000 rows and the values of a running game are not marked. For large tables, use the list on the **Quality** page.
 
 ## What Is Checked
 
-| Source | Setup | Checks |
-|---|---|---|
-| Built-in checks | None (can be turned off) | Broken row handles and asset references, non-finite numbers, invalid enum values, unknown gameplay tags |
-| Validation profiles | Project Settings | Your own rules per row struct, per table, or per content folder |
-
 ### Built-in Checks
 
-| Check (shown as rule name) | Finds | Severity |
-|---|---|---|
-| **Finite numbers** | Float or Double values that are NaN or infinity | Error |
-| **Valid enum values** | Enum values that are not a value of the enum | Error |
-| **Row references** | DataTableRowHandle values that name a row which does not exist in their DataTable, or that name a row but no DataTable | **Broken Reference Severity** (default Warning) |
-| **Asset references** | Soft object, soft class, and soft path references to assets that do not exist | **Broken Reference Severity** (default Warning) |
-| **Gameplay tags** | Gameplay tags that are not registered in the project | **Broken Reference Severity** (default Warning) |
+These checks need no setup:
 
-Built-in checks also look inside struct columns and arrays. Empty references are not reported by the built-in checks; use a **Required (not empty)** rule for values that must be set.
+| Check | Finds | Severity |
+|---|---|---|
+| **Finite numbers** | Numbers that are infinite or not a number (NaN) | Error |
+| **Valid enum values** | Values that do not exist in the enum | Error |
+| **Asset references** | Soft references to assets that do not exist | Warning |
+| **Row references** | Row handles whose row does not exist, or that name a row but no DataTable | Warning |
+| **Gameplay tags** | Gameplay Tags that the project does not have | Warning |
+
+You can change the severity of the last three with **Broken Reference Severity** in the settings.
+
+The built-in checks look into structs and lists. They do not look into maps, sets, Instanced Structs, the components of Blueprints and actors, and objects inside assets. An empty reference is not a finding. When a value must be set, add a rule of the kind **Required (not empty)**.
+
+### Your Own Rules
+
+You define your own rules in the project settings, for example "Damage is between 0 and 100" or "every item has a name". See [Project Settings: DataTable Pro Validation](#project-settings-datatable-pro-validation).
+
+## The Quality Page
+
+### Choose What to Check
+
+| Entry in **Check:** | What is checked |
+|---|---|
+| **Selected table** | The table that **Browse** shows |
+| **Everything in the list** | All entries that the list on the left shows now. The search field of the list narrows it. The actors of a level are not included: open their table and use **Selected table** |
+| **All DataTables in the project** | Every DataTable |
+| **All Data Assets in the project** | Every Data Asset, and the assets and Blueprints that a validation profile is for |
+| **All String Tables in the project** | Every String Table |
+| **All DataTables, Data Assets and String Tables** | All of the above |
+
+**Built-in checks** turns the built-in checks off and on for the next check.
+
+Click **Validate** to start. When 500 or more assets have to be loaded for the check, DataTable Pro asks first. **Cancel** stops the check. The results so far stay in the list and are marked as incomplete.
+
+### Read the Results
+
+| Column | Content |
+|---|---|
+| **Severity** | **Error**, **Warning**, **Info**, or **Not validated** |
+| **Table** | The table, or the class of the asset |
+| **Row** | The row, the asset, or the key |
+| **Column** | The column. For a value inside a struct or a list, the complete path, for example `Drops[2].Weight` |
+| **Rule** | The check or rule that found it |
+| **Message** | What is wrong |
+| **Value** | The current value |
+
+- The buttons **Errors**, **Warnings**, **Info**, and **Not validated** show and hide findings.
+- The filter field finds text in all columns.
+- When data or rules change after the check, the page says *Out of date*. Click **Recheck** to run the same check again.
+
+**Not validated** means that a table or asset could not be checked. The message says why, for example because the file is damaged. It is never counted as passed.
+
+### Save a Report
+
+Click **Export Report** and choose **JSON (.json)**, **CSV (.csv)**, or **Markdown (.md)**. The report has all findings, not only the ones that the filter shows. See [Validation Reports](06_Export.md#validation-reports).
 
 ## Project Settings: DataTable Pro Validation
 
-Open **Edit > Project Settings > Plugins > DataTable Pro Validation**, or select the settings icon in the **Quality** tab.
+Open **Edit > Project Settings > Plugins > DataTable Pro Validation**, or click the gear icon on the **Quality** page.
 
-The settings are saved in `Config/DefaultDataTableProValidation.ini`, so the whole team shares them through source control.
+The settings are stored in `Config/DefaultDataTableProValidation.ini`. Add this file to source control, and the whole team uses the same rules. Everybody needs version 2.0 for rules about assets and String Tables; see [Upgrading from 1.3](01_Installation.md#upgrading-from-13).
 
 ### General Settings
 
-| Setting | Default | Description |
+| Setting | Default | Meaning |
 |---|---|---|
-| **Built-in Checks** | On | Run the built-in checks that need no configuration |
-| **Broken Reference Severity** | Warning | Severity of broken row handles, missing assets, and unregistered gameplay tags (Info, Warning, or Error) |
-| **Run in Data Validation** | On | Run the profile rules when Unreal Engine validates a DataTable. Errors fail the asset. See [Unreal Engine Data Validation](#unreal-engine-data-validation) |
-| **Include Built-in Checks in Data Validation** | Off | Also report the built-in checks to Unreal Engine's Data Validation |
-| **Profiles** | Empty | Your validation profiles |
+| **Built-in Checks** | On | Run the built-in checks |
+| **Broken Reference Severity** | Warning | How serious broken references and unknown Gameplay Tags are |
+| **Run in Data Validation** | On | Use the rules also in Unreal's Data Validation |
+| **Include Built-in Checks in Data Validation** | Off | Run the built-in checks there too |
+| **Profiles** | Empty | Your rules, grouped in profiles |
 
-### Validation Profiles
+### Add a Rule
 
-A profile is a named set of rules. Add a profile to **Profiles** and fill in:
+1. Add an entry to **Profiles** and give it a **Name**.
+2. Say what the profile is for. Fill in at least one of these fields:
 
-| Field | Description |
+| Field | The profile is for |
 |---|---|
-| **Name** | Shown in results and reports as the source of a finding, and used by the `-Profile` switch of the commandlet |
-| **Enabled** | Disabled profiles are skipped |
-| **Row Struct** | The profile applies to every DataTable that uses this row struct. Choose it from the list, which offers C++ row structs and user-defined struct assets, for example `/Script/MyGame.ItemRow`. The short struct name is accepted as well |
-| **Tables** | The profile also applies to these DataTables, whatever their row struct |
-| **Path Prefixes** | Optional content folders, for example `/Game/Data`. When set, the profile applies only to DataTables under one of these folders. A profile with only path prefixes (no row struct and no tables) applies to every DataTable under them |
-| **Rules** | The rules of this profile |
+| **Row Struct** | All DataTables with this row struct |
+| **Tables** | These DataTables |
+| **Asset Class** | All assets of this class and its child classes, for example a Data Asset class. For other classes also the Blueprints made from them, and their actors when you check an open table of the level |
+| **String Tables** | These String Tables |
+| **All String Tables** | All String Tables of the project |
+| **Path Prefixes** | Limits the profile to these content folders, for example `/Game/Data`. When all other fields are empty, the profile is for all DataTables in these folders |
 
-Several profiles can apply to the same DataTable. Their findings are listed together, each with its profile name.
+3. Add an entry to **Rules** and choose its **Kind**. The settings show the fields that this kind needs.
+4. Enter the **Column**. Use the name of the property in the struct or class, for example `MaxHealth`, not the title with spaces or units that the table shows. The first line of a [CSV export](06_Export.md#export-the-table) has all names.
+5. Go to the **Quality** page and click **Validate**.
 
-### Rule Fields
-
-Every rule has these fields. The editor shows only the fields that the selected **Kind** uses.
-
-| Field | Description |
-|---|---|
-| **Enabled** | Disabled rules are skipped |
-| **Name** | Shown in results and reports. Leave it empty for a generated name such as `Numeric Range: Damage` |
-| **Kind** | What the rule checks. See [Rule Kinds](#rule-kinds) |
-| **Severity** | **Info**, **Warning**, or **Error** (default **Error**) |
-| **Column** | The column path to check. See [Column Paths](#column-paths). Not used by **Row Name Pattern** |
-| **Case Sensitive** | Text Pattern, Row Name Pattern, Allowed Values, Unique Values, Compare Columns (text values), and conditions compare text case-sensitively when set (default on) |
-| **Message** | Optional message shown instead of the generated one |
-| **Condition Op**, **Condition Column**, **Condition Value** | Optional row condition. See [Conditions](#conditions) |
-
-Kind-specific fields: **Additional Key Columns**, **Min**, **Max**, **Pattern**, **Regular Expression**, **Allowed Values**, **Compare Op**, **Other Column**, and **Referenced Table**, as listed below.
+Several profiles can be for the same table. All their rules are checked.
 
 ### Rule Kinds
 
-| Kind | Checks | Fields | Columns |
-|---|---|---|---|
-| **Required (not empty)** | The value is set: String, Name, and Text are not empty; object, soft object, class, and soft class references are set; DataTableRowHandle values name a table and a row; arrays, sets, maps, and Gameplay Tag Containers have at least one element; Gameplay Tags are valid | Column | String, Name, Text, references, soft paths, DataTableRowHandle, arrays, sets, maps, Gameplay Tag, Gameplay Tag Container |
-| **Numeric Range** | The number is between **Min** and **Max** (inclusive). Leave **Min** or **Max** empty for no limit | Column, Min, Max | Integer, Float, and Double columns |
-| **Text Length** | The number of characters of the displayed text is between **Min** and **Max** (inclusive) | Column, Min, Max (whole numbers of zero or more) | Any column (its displayed text) |
-| **Text Pattern** | The displayed text matches **Pattern**: wildcards `*` and `?`, or a regular expression when **Regular Expression** is set | Column, Pattern, Regular Expression, Case Sensitive | Any column |
-| **Allowed Values** | The displayed text is one of **Allowed Values**. Enum columns accept the internal name or the display name | Column, Allowed Values, Case Sensitive | Any column |
-| **Unique Values** | No two rows have the same value in **Column**, or the same combination of **Column** and **Additional Key Columns** (composite key). Empty values are ignored. Each repeated value is reported with the row that used it first | Column, Additional Key Columns, Case Sensitive | Any column |
-| **Compare Columns** | **Column** compared with **Other Column** of the same row using **Compare Op** (`=`, `!=`, `<`, `<=`, `>`, `>=`), for example `MinDamage <= MaxDamage`. Numbers are compared as numbers, everything else as text | Column, Compare Op, Other Column, Case Sensitive | Any column |
-| **Row Reference Exists** | The row named in a Name or String column, or by a DataTableRowHandle, exists in **Referenced Table**. A row handle uses its own DataTable; **Referenced Table** is optional for row handle columns. Empty names are not reported; use **Required (not empty)** for that | Column, Referenced Table | Name, String, DataTableRowHandle |
-| **Asset Reference Exists** | A set soft reference points to an asset that exists. Empty references are not reported | Column | Object, soft object, class, and soft class references, Soft Object Path, Soft Class Path |
-| **Element Count** | The number of elements is between **Min** and **Max** (inclusive) | Column, Min, Max (whole numbers of zero or more) | Arrays, sets, maps |
-| **Row Name Pattern** | The row name matches **Pattern** (wildcards or regular expression). **Column** is not used | Pattern, Regular Expression, Case Sensitive | Row name |
+| Kind | The rule is met when | Fields |
+|---|---|---|
+| **Required (not empty)** | The value is set. For texts, names, references, row handles, lists, sets, maps, and Gameplay Tags | **Column** |
+| **Numeric Range** | The number is between **Min** and **Max**. Leave one of them empty for no limit | **Column**, **Min**, **Max** |
+| **Text Length** | The number of characters is between **Min** and **Max** | **Column**, **Min**, **Max** |
+| **Text Pattern** | The text fits the **Pattern** | **Column**, **Pattern**, **Regular Expression** |
+| **Allowed Values** | The value is one of the list | **Column**, **Allowed Values** |
+| **Unique Values** | No two rows have the same value. With **Additional Key Columns**, no two rows have the same combination. Empty values are ignored | **Column**, **Additional Key Columns** |
+| **Compare Columns** | The comparison of two columns of the same row is true, for example `MinDamage <= MaxDamage` | **Column**, **Compare Op**, **Other Column** |
+| **Row Reference Exists** | The row exists in the **Referenced Table**. A row handle uses its own DataTable | **Column**, **Referenced Table** |
+| **Asset Reference Exists** | The asset exists | **Column** |
+| **Element Count** | The number of elements of a list, set, or map is between **Min** and **Max** | **Column**, **Min**, **Max** |
+| **Row Name Pattern** | The name of the row, the asset, or the key fits the **Pattern** | **Pattern**, **Regular Expression** |
 
-The displayed text is the value as DataTable Pro shows it in Browse.
+**Unique Values** compares assets with each other on the **Quality** page and on the command line. Unreal's own Data Validation looks at one asset at a time and cannot compare them.
+
+Every rule also has these fields:
+
+| Field | Meaning |
+|---|---|
+| **Enabled** | Turns the rule off and on |
+| **Name** | The name in the results. When it is empty, DataTable Pro makes one, for example *Numeric Range: Damage* |
+| **Severity** | **Info**, **Warning**, or **Error** |
+| **Case Sensitive** | Whether upper and lower case matter when texts are compared |
+| **Message** | Your own message for the results |
+
+### Numbers in Rules
+
+Write limits with a decimal point: `0.5`, not `0,5`. A limit with a comma is reported as a rule error.
+
+### Patterns
+
+The pattern must fit the whole text.
+
+- Without **Regular Expression**, `*` stands for any text and `?` for one character. `T_*` fits `T_Sword`, but not `MyT_Sword`.
+- With **Regular Expression**, `Item_[0-9]+` fits `Item_12`, but not `Item_12_Old`. For text before or after, add `.*`.
+
+### Columns Inside Structs and Lists
+
+| Column | Meaning |
+|---|---|
+| `Damage` | The column `Damage` |
+| `Stats.Damage` | The member `Damage` of the struct `Stats` |
+| `Values[]` | Every element of the list `Values` |
+| `Drops[].Weight` | The member `Weight` of every element of the list `Drops` |
+
+`[]` cannot be used for **Unique Values**, **Compare Columns**, or conditions.
+
+In a profile for assets, Blueprints, or actors, a column is a property of the object itself. Properties of its components cannot be checked with a rule.
+
+The columns of a String Table are `SourceString`, `DevNotes` (Unreal Engine 5.8 and later), and the names of its metadata.
 
 ### Conditions
 
-A condition limits a rule to the rows where it holds. Set **Condition Op**:
+A rule can apply to some rows only. Choose a **Condition Op** and enter the **Condition Column** and, where it is needed, the **Condition Value**.
 
-| Condition Op | The rule is checked only for rows where |
+Example: legendary items must have at least one drop.
+
+| Field | Value |
 |---|---|
-| **Always (no condition)** | Every row (default) |
-| **Condition Column equals Condition Value** | The displayed text of **Condition Column** equals **Condition Value** |
-| **Condition Column does not equal Condition Value** | The displayed text of **Condition Column** differs from **Condition Value** |
-| **Condition Column is empty** | **Condition Column** is empty |
-| **Condition Column is not empty** | **Condition Column** is not empty |
-
-Enum columns match the internal name or the display name. **is empty** and **is not empty** use the same meaning of "empty" as **Required (not empty)** and need a column that can be empty, such as text, a reference, or a container. Numeric, Boolean, enum, and other struct columns are never empty; use **equals** or **does not equal** for them.
-
-Example: **Element Count** on `Drops` with **Min** `1`, **Condition Op** *Condition Column equals Condition Value*, **Condition Column** `Rarity`, **Condition Value** `Legendary` requires at least one drop for legendary rows only.
-
-### Column Paths
-
-**Column**, **Other Column**, **Additional Key Columns**, and **Condition Column** name a column of the row struct, as DataTable Pro shows it. Paths can reach into structs and arrays:
-
-| Path | Meaning |
-|---|---|
-| `Damage` | The top-level column `Damage` |
-| `Stats.Damage` | The member `Damage` of the struct column `Stats` |
-| `Values[]` | Every element of the array column `Values` |
-| `Drops[].Weight` | The member `Weight` of every element of the array of structs `Drops` |
-
-Findings name the exact element, for example `Drops[2].Weight`, and double-clicking them opens the top-level column (`Drops`) in Browse.
-
-`[]` (every element) is not supported for **Unique Values**, **Compare Columns**, **Additional Key Columns**, or conditions.
-
-### Numbers
-
-- Integer values, including `int64` and `uint64`, are compared exactly. **Min** and **Max** can be whole numbers or decimal numbers (dot as decimal separator).
-- A Float column stores single-precision values. Its values are compared at single precision, so a bound of `0.2` equals a stored `0.2`, even though the stored value is not exactly 0.2 in double precision. Double columns are compared at double precision.
-
-### Patterns and Regular Expressions
-
-- Without **Regular Expression**, **Pattern** uses wildcards: `*` matches any text and `?` matches one character. The pattern must match the whole text: `T_*` matches `T_Sword` but not `MyT_Sword`.
-- With **Regular Expression**, the expression must also match the **whole** text, not just a part of it. `Item_[0-9]+` matches `Item_12` but not `Item_12_Old`. To allow text before or after, add `.*`, for example `.*Sword.*`.
-- An invalid regular expression is reported as a rule configuration error.
-
-### Rule Configuration Errors
-
-A rule that does not fit a table is reported, never skipped silently. Examples: the column does not exist in the row struct, the column type does not suit the rule kind (for example **Numeric Range** on a text column, or **Required (not empty)** on a number), **Min** and **Max** are both empty or not numbers, **Min** is greater than **Max**, the regular expression is invalid, or **Referenced Table** is missing or cannot be loaded.
-
-Such a rule is listed as an **Error** finding without a row: *Rule configuration: ... The rule was not evaluated.* Fix the rule in Project Settings. In the commandlet, a configuration error always ends with exit code 2.
+| **Kind** | **Element Count** |
+| **Column** | `Drops` |
+| **Min** | `1` |
+| **Condition Op** | **Condition Column equals Condition Value** |
+| **Condition Column** | `Rarity` |
+| **Condition Value** | `Legendary` |
 
 ### Example Profile
 
 | Field | Value |
 |---|---|
-| Name | `Items` |
-| Row Struct | `/Script/MyGame.ItemRow` |
-| Path Prefixes | `/Game/Data` |
-| Rule 1 | **Required (not empty)**, Column `DisplayName`, Severity Error |
+| **Name** | `Items` |
+| **Row Struct** | `/Script/MyGame.ItemRow` |
+| Rule 1 | **Required (not empty)**, Column `DisplayName` |
 | Rule 2 | **Numeric Range**, Column `Stats.Damage`, Min `0`, Max `100` |
-| Rule 3 | **Unique Values**, Column `ItemId` |
-| Rule 4 | **Compare Columns**, Column `MinDamage`, Compare Op `<=`, Other Column `MaxDamage` |
-| Rule 5 | **Row Reference Exists**, Column `UpgradeTo`, Referenced Table `DT_Items` |
-| Rule 6 | **Row Name Pattern**, Pattern `Item_[A-Za-z0-9_]+`, Regular Expression on, Severity Warning |
+| Rule 3 | **Compare Columns**, Column `MinDamage`, Compare Op `<=`, Other Column `MaxDamage` |
+| Rule 4 | **Row Reference Exists**, Column `UpgradeTo`, Referenced Table `DT_Items` |
+| Rule 5 | **Row Name Pattern**, Pattern `Item_*`, Severity **Warning** |
 
-## Data Quality Center (Quality Tab)
+### Rule Configuration Errors
 
-The Data Quality Center is the **Quality** tab of the DataTable Pro panel. It runs the built-in checks and the profiles and lists every finding.
+A rule that cannot work is never skipped in silence. It is listed as an error that starts with *Rule configuration:* and says what to correct. Common reasons:
 
-### Validate the Current DataTable
-
-Select **Validate** in the Browse toolbar. The **Quality** tab opens and validates the DataTable that Browse shows.
-
-### Choose the Scope
-
-In the **Quality** tab, choose what to check in **Check:**
-
-| Scope | DataTables checked |
-|---|---|
-| **Selected DataTable (name)** | The DataTable shown in Browse |
-| **DataTables in the list (n)** | The DataTables currently listed in the project browser, after the **Search DataTables...** filter |
-| **All DataTables in the project** | Every DataTable under `/Game` (the project's `Content` folder), including tables that the browser search hides |
-
-**Built-in checks** turns the built-in checks on or off for this run. It starts with the value of **Built-in Checks** in Project Settings.
-
-Select **Validate** to start.
-
-### Progress and Cancel
-
-While validation runs, a progress bar shows the current table, for example `3 of 16: DT_Items`. The editor stays usable between tables.
-
-Select **Cancel** to stop after the current table. The results so far are kept and marked as incomplete. Tables that were not checked are listed as **Not validated**.
-
-### Read the Results
-
-The summary line shows how many DataTables were validated, how many rows were checked, the time, and the number of errors, warnings, and infos, or **No findings.**
-
-| Column | Content |
-|---|---|
-| **Severity** | **Error**, **Warning**, **Info**, or **Not validated**, with an icon |
-| **DataTable** | The table name (hover for the full path) |
-| **Row** | The row name, empty for table-level findings |
-| **Column** | The column path, for example `Drops[2].Weight` |
-| **Rule** | The source and the rule, for example `Built-in: Asset references` or `Items: Numeric Range: Damage` |
-| **Message** | What is wrong |
-| **Value** | The current value (shortened) |
-
-### Filter the Results
-
-- Toggle **Errors (n)**, **Warnings (n)**, **Info (n)**, and **Not validated (n)** to show or hide findings by severity.
-- Type into the filter field (**Filter by table, row, column, rule, message or value**) to narrow the list.
-
-Filters change only the list. **Export Report** always saves all findings.
-
-### Jump to the Cell
-
-Double-click a finding, or select it and press **Enter**. Browse opens the DataTable, selects the row, and moves to the column. This also works when the table is hidden by the project browser search.
-
-### Out-of-Date Results and Recheck
-
-The results describe the data at the time of the check. When a checked DataTable changes, an Undo or Redo is made, or the validation settings change, the tab shows a banner such as *Out of date: 'DT_Items' changed after the check. Recheck to update the results.*
-
-Select **Recheck** to run the last check again with the same scope.
-
-### Tables That Could Not Be Validated
-
-A DataTable that cannot be loaded, has no row struct, or was not checked because the run was cancelled is listed as **Not validated** with the reason. Such a table is never reported as passed. The summary states how many DataTables were **NOT validated**.
-
-### Asset Registry Still Scanning
-
-Right after the editor starts, Unreal Engine may still be discovering assets. While it does, validation does not start and a notification asks you to validate again later, so that every DataTable and every reference is known. Wait until the asset discovery has finished, then select **Validate** again.
-
-### Export a Report
-
-Open **Export Report** and choose **JSON (.json)**, **CSV (.csv)**, or **Markdown (.md)**. The default file is `DataTableProValidation.<extension>` in the project's `Saved` folder. A report contains all findings of the last run, not only the filtered ones. See [Exports, Reports, and Clipboard Data](06_Export.md#validation-reports) for the formats.
+- The column does not exist. Check the spelling and use the property name.
+- The kind does not fit the column, for example **Numeric Range** for a text.
+- **Required (not empty)** is used for a number, a check box, or an enum. These are never empty. Use **Numeric Range** or **Allowed Values**.
+- **Min** and **Max** are both empty, are not numbers, or are in the wrong order.
+- The **Asset Class** or the **Referenced Table** does not exist any more.
 
 ## Unreal Engine Data Validation
 
-With **Run in Data Validation** on (default), DataTable Pro adds its findings when Unreal Engine's Data Validation checks a DataTable, for example when you validate assets in the editor, when assets are validated on save (if your project does that), or in the engine's `DataValidation` commandlet.
+When **Run in Data Validation** is on, your rules are also checked whenever Unreal validates an asset, for example when you validate assets in the Content Browser or save them.
 
-- A DataTable is checked this way when at least one enabled profile applies to it, or when both **Built-in Checks** and **Include Built-in Checks in Data Validation** are on.
-- **Error** findings fail the asset. **Warning** findings are reported as warnings. **Info** findings are not reported to Data Validation.
-- Messages start with `DataTable Pro:`. Up to 50 findings are listed per asset, followed by a line with the number of further findings.
-- A DataTable that cannot be validated fails the asset.
-
-Use the **Quality** tab for the full list with filters and navigation.
+- An error makes the asset fail. A warning is shown as a warning. An info is not shown there.
+- The messages start with *DataTable Pro:*. For one asset, up to 50 are listed. The **Quality** page has them all.
+- An asset is checked when a profile is for it. DataTables are also checked when **Include Built-in Checks in Data Validation** is on.
 
 ## Command Line and CI: DTPValidate
 
-The `DTPValidate` commandlet runs the same validation without opening the editor UI, for example in a build script or on a CI server. It uses the project's validation settings.
-
-### Syntax
+The same check runs without the editor window, for example on a build server. It uses the rules of the project. DataTable Pro must be enabled in the project.
 
 ```text
-UnrealEditor-Cmd.exe <Project.uproject> -run=DTPValidate [-Paths=/Game/Data] [-Tables=/Game/A.A,/Game/B.B] [-Profile=Name] [-NoBuiltIn] [-Report=file.json,file.csv,file.md] [-FailOn=Error|Warning|Info|Never]
+UnrealEditor-Cmd.exe <Project.uproject> -run=DTPValidate [-Paths=/Game/Data]
+    [-Types=DataTables,DataAssets,StringTables|All]
+    [-Tables=/Game/A.A,/Game/B.B] [-Assets=/Game/C.C]
+    [-Profile=Name] [-NoBuiltIn]
+    [-Report=file.json,file.csv,file.md] [-FailOn=Error|Warning|Info|Never]
 ```
-
-DataTable Pro Editor must be enabled in the project.
 
 ### Switches
 
-| Switch | Meaning | Default |
+| Switch | Meaning | When it is missing |
 |---|---|---|
-| `-Paths=` | Validate every DataTable under these content folders, including subfolders, for example `-Paths=/Game/Data` | `/Game` when neither `-Paths` nor `-Tables` is given |
-| `-Tables=` | Validate these DataTables, for example `-Tables=/Game/Data/DT_Items`. The object name after the dot can be left out | None |
-| `-Profile=` | Use only the profile with this name (not case-sensitive) | Every applicable profile |
-| `-NoBuiltIn` | Skip the built-in checks | **Built-in Checks** setting |
-| `-Report=` | Write one or more reports. The format follows the extension: `.json`, `.csv`, or `.md`. Relative paths are relative to the project folder | No report file |
-| `-FailOn=` | The lowest severity that fails the run: `Error`, `Warning`, `Info`, or `Never` | `Error` |
-| `-help` | Print the usage and exit with 0 | |
+| `-Paths=` | Checks these content folders with their subfolders | `/Game`, unless you name single tables or assets |
+| `-Types=` | What to check in the folders: `DataTables`, `DataAssets`, `StringTables`, or `All` | All DataTables, and the assets and String Tables that a profile is for |
+| `-Tables=` | Checks these DataTables or String Tables | |
+| `-Assets=` | Checks these assets | |
+| `-Profile=` | Uses only the profile with this name | All profiles |
+| `-NoBuiltIn` | Leaves out the built-in checks | The project setting decides |
+| `-Report=` | Writes reports. The ending chooses the format: `.json`, `.csv`, or `.md`. A relative path starts at the project folder | No report |
+| `-FailOn=` | The lowest severity that makes the run fail: `Error`, `Warning`, `Info`, or `Never` | `Error` |
+| `-help` | Shows the switches | |
 
-Separate several values with commas or `+`. `-Paths` and `-Tables` can be combined.
+Separate several values with commas, without a space after the comma. Write the value directly after `=`. A switch that does not exist, or that is there twice, stops the check with exit code 2.
 
 ### Exit Codes
 
-| Code | Result | Meaning |
+| Code | Meaning | What to do |
 |---|---|---|
-| 0 | `PASSED` | Every table was validated and no finding reached the `-FailOn` severity |
-| 1 | `FAILED` | At least one finding reached the `-FailOn` severity |
-| 2 | Usage or rule configuration error | A switch is wrong (unknown `-FailOn` value, report file without `.json`, `.csv`, or `.md`, unknown or disabled `-Profile`, no DataTable matched `-Paths`/`-Tables`, a report could not be written), **or** a rule is configured wrongly and could not be evaluated |
-| 3 | `NOT VALIDATED` | At least one DataTable could not be validated |
+| 0 | Passed | |
+| 1 | There are findings with the severity of `-FailOn` or higher | Correct the data. The log and the report list the findings |
+| 2 | The command or a rule is wrong, so the check does not count | Read the message in the log. Common reasons are a wrong switch, a content folder that does not exist, a profile name that does not exist or that is for nothing that was checked, nothing to check, a report that could not be written, or a [rule that cannot work](#rule-configuration-errors) |
+| 3 | A table or asset could not be loaded or read | Look for *Not validated* in the log. Repair or remove the file |
 
-A wrongly configured rule checked nothing, so exit code 2 wins over every other result, whatever `-FailOn` says. A table that could not be validated (exit code 3) is never a pass either, also with `-FailOn=Never`.
+Codes 2 and 3 are returned whatever `-FailOn` says.
 
-### Example: PowerShell
+### Examples
+
+PowerShell:
 
 ```powershell
 & "C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" `
     "D:\Projects\MyGame\MyGame.uproject" `
     -run=DTPValidate `
     -Paths=/Game/Data `
-    "-Report=Saved/DataTableProValidation.json,Saved/DataTableProValidation.md" `
-    -FailOn=Error
-$Code = $LASTEXITCODE
-Write-Host "DTPValidate exit code: $Code"
-if ($Code -ne 0) { exit $Code }
+    -Types=All `
+    "-Report=Saved/DataCheck.json,Saved/DataCheck.md"
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 ```
 
-### Example: Command Prompt (cmd)
+Command Prompt:
 
 ```bat
-"C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "D:\Projects\MyGame\MyGame.uproject" -run=DTPValidate -Paths=/Game/Data -Report=Saved/DataTableProValidation.json -FailOn=Warning
-echo DTPValidate exit code: %ERRORLEVEL%
+"C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "D:\Projects\MyGame\MyGame.uproject" -run=DTPValidate -Paths=/Game/Data -Report=Saved/DataCheck.json -FailOn=Warning
+echo Exit code: %ERRORLEVEL%
 ```
 
-Replace the engine and project paths with your own. For Unreal Engine 5.7 or 5.9, use the `UnrealEditor-Cmd.exe` of your 5.7 or 5.9 installation. With the examples above, the reports are written to the `Saved` folder of the project, because relative report paths are relative to the project folder. Add the usual Unreal command line options of your build setup (for example `-unattended`) as needed.
+Use the paths of your engine and project. Git Bash changes values that start with `/`. Use another shell there, or set `MSYS_NO_PATHCONV=1` first.
 
-In Git Bash, paths that start with `/`, such as `/Game/Data`, can be rewritten by the shell. Use PowerShell or cmd, or set `MSYS_NO_PATHCONV=1` before the command.
+The log lists up to 200 findings, everything that could not be checked, and the result. The report has all findings.
 
-### Output
-
-The log lists each finding (up to 200, then a line with the number of further findings in the report), the tables that could not be validated, a summary line such as `DataTable Pro validation: 3 table(s) validated, 0 not validated, 120 row(s), 1 error(s), 0 warning(s), 0 info(s).`, and a final result line such as `Result: FAILED (exit 1).`
-
-## Limitations
-
-- Validation profiles are edited in Project Settings. There is no separate rule editor window.
-- Built-in checks look into structs and arrays, but not into the elements of sets and maps.
-- Column paths can reach struct members and array elements, but not set or map elements.
-- The **Quality** tab checks DataTables under `/Game`, like the project browser. To validate DataTables in other content folders, such as plugin content, use the commandlet's `-Paths` or `-Tables`.
-- Validation reports problems; it does not repair them.
-
-Previous: [Spreadsheet Editing](11_Spreadsheet_Editing.md) · [Documentation Index](INDEX.md) · Next: [Import and Merge](13_Import_And_Merge.md)
+Previous: [Import Profiles, Batch Export, and Source Control](19_Import_Profiles_Batch_Export_And_Source_Control.md) · [Documentation Index](INDEX.md) · Next: [Compare Tables](05_Diff.md)

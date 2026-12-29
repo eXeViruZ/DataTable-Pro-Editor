@@ -1,96 +1,72 @@
 # References
 
-The **References** tab shows what the rows of the DataTable shown in **Browse** point to (**Outgoing**) and which DataTables, Blueprints, and other assets point to its rows (**Incoming**). It is a static, read-only scan: nothing is changed.
+The **References** page answers two questions about the table in **Browse**:
 
-**The result is not guaranteed to be complete.** Row names chosen in C++ code, names built at runtime, row names stored as plain text, config files, and assets that the Asset Registry does not list as referencers cannot be found. Use the results as a strong lead, not as proof that nothing else refers to a row. See [What the Scan Cannot Find](#what-the-scan-cannot-find).
+- **Outgoing**: What do its rows point to?
+- **Incoming**: What in the project uses its rows, assets, or texts?
 
-## Outgoing References
+It only reads. Nothing is changed.
 
-1. Load a DataTable in **Browse**.
-2. Open the **References** tab. The header shows **References -** and the table name.
-3. Select **Outgoing**.
+## What a Table Points To
 
-The list shows the references in every row of the table:
+1. Open the table in **Browse** and go to the **References** page.
+2. Click **Outgoing**.
 
-- row handles (a DataTable and a row name)
-- with **Asset references** on (default): soft and hard references to assets and classes, such as icons, meshes, or Blueprint classes
-- with **Empty references** on: also unset row handles and empty asset references
+The list shows the row handles and the assets that the rows point to, also inside structs, lists, sets, and maps.
 
-References are found inside nested structs, arrays, sets, maps, and fixed-size arrays. Other objects, including instanced sub-objects, are not entered.
+- Turn on **Problems only** to find missing rows, missing tables, and missing assets.
+- Turn off **Asset references** to see only row handles.
+- Turn on **Empty references** to see also the references that are not set.
+- **Rescan** reads the table again.
 
-Select **Rescan** to scan the table again.
+## What Uses a Row, an Asset, or a Text
 
-## Incoming References
+For one row: right-click it in **Browse** and choose **Find References to Row**. In a table of assets or Blueprints, the entry is called **Find References to Asset**. The **References** page opens and searches.
 
-1. Load a DataTable in **Browse** and open the **References** tab.
-2. Select **Incoming**.
-3. Select **Find Incoming**.
+For the complete table:
 
-DataTable Pro asks the Asset Registry which assets reference this DataTable, then loads and inspects them one at a time. The status shows the progress (`Inspecting n of m: ...`). The assets are only read, never modified.
+1. Open the table in **Browse** and go to the **References** page.
+2. Click **Incoming**, then **Find Incoming**.
 
-- **Cancel** stops after the current asset. The status then says that the results are incomplete.
-- **Selected rows only** shows only references to the rows selected in Browse.
-- **Problems only** shows only missing rows, missing tables, missing assets, and handles without a row name. This option also works for outgoing references.
-
-### What Is Inspected
-
-| Source | What is found |
+| Open table | What is found |
 |---|---|
-| The DataTable itself | Row handles between its own rows |
-| Other DataTables | Row handles at any nesting depth |
-| Blueprints | Row handles in the class defaults; **Get Data Table Row** nodes and other function nodes with a DataTable input and a `RowName` input; row handles typed into node pins |
-| Other assets, such as Data Assets | Row handles in the asset's own properties |
+| DataTable | Row handles in other DataTables, in Data Assets and other assets, in Blueprints and their components, and in the actors of saved levels. Blueprint nodes such as **Get Data Table Row** |
+| Assets or Blueprints | The saved assets that use them |
+| String Table | The saved assets whose texts show an entry of it |
 
-An asset that the Asset Registry lists as a referencer, but in which no row-level reference was found, is still listed with the location *references the table (no row-level reference found)*. It uses the table as a whole, for example through a variable, so it may use any row.
+- **Cancel** stops the search. The results so far stay in the list.
+- **Selected rows only** shows only the references to the rows you selected in **Browse**.
+- When you came from one row, a button *Row: … (clear)* shows the filter. Click it to see all references.
 
-### Limits of the Incoming Scan
+For a DataTable, up to 500 assets that use it are opened and inspected. When there are more, the page says how many were left out.
 
-- At most 500 referencing assets are inspected. The status reports how many more were not inspected.
-- Assets that cannot be loaded are counted in the status.
-- If the Asset Registry is still scanning the project, the status says that referencers may be missing. Run the scan again later.
+An asset can use a table without naming a row. It is then listed without a row, because it may use any of them.
 
-### Find References to One Row
+## The List
 
-Right-click a row in **Browse** and choose **Find References to Row**. The **References** tab opens in **Incoming** mode, starts the scan, and filters the list to that row. The filter is shown as a button (`Row: <name>  (clear)`); click it to remove the filter. References without a known row, such as dynamic Blueprint nodes or assets that use the whole table, stay visible under every row filter, because they may use the row.
-
-## Static and Dynamic Blueprint Usage
-
-| Blueprint node | Status |
+| Column | Content |
 |---|---|
-| The row name is typed into the node's `RowName` pin | Static: **OK**, **Missing row**, or **No row name**. **Target** shows the table and the row |
-| The `RowName` pin is connected, so the row is computed at runtime | **Dynamic (runtime)**. The row cannot be determined |
-| The node chooses the row through an input that is not called `RowName` | **Dynamic (runtime)**, with *(row chosen by an argument)* in **Location** |
-| The node uses the table without choosing a row | **OK**, without a row |
+| **Status** | **OK**, or the problem: **Missing row**, **Missing table**, **No row name**, **Missing asset**, **Empty**. **Dynamic (runtime)** means that the row is chosen while the game runs |
+| **Kind** | **Row handle**, **Soft reference**, **Hard reference**, **Blueprint node**, or **Text entry** |
+| **Source** | The asset that has the reference |
+| **Source Row** | The row, when the source is a table |
+| **Location** | The value or the Blueprint node, for example `Loot[2].Item` |
+| **Target** | The row or the asset it points to |
 
-## Result List
-
-| Column | Contents |
-|---|---|
-| **Status** | **OK**, **Missing row**, **Missing table**, **No row name**, **Empty**, **Missing asset**, or **Dynamic (runtime)** |
-| **Kind** | **Row handle**, **Soft reference**, **Hard reference**, or **Blueprint node** |
-| **Source** | The asset that holds the reference |
-| **Source Row** | The row of the source DataTable, when the source is a DataTable |
-| **Location** | The property path inside the row or object, for example `Loot[2].Item`, or the Blueprint graph and node |
-| **Target** | The referenced table and row, or the referenced asset |
-
-The status line counts all references, problems, and dynamic entries, and how many are shown.
-
-- Double-click an entry to open its source: a DataTable opens the cell in **Browse**, a Blueprint node is shown in the Blueprint editor, and other assets open in their editor.
-- **Copy Report** copies the shown entries as tab-separated text.
+- Double-click a line to open its source. For a DataTable, **Browse** goes to the cell. For a Blueprint node, the Blueprint editor shows the node.
+- **Copy Report** copies the shown lines as text with tabs, for example for a spreadsheet.
 
 ## What the Scan Cannot Find
 
-The scan reads saved data. It cannot find:
+The search looks at saved assets. It cannot find:
 
-- rows chosen in C++ code
-- row names built at runtime (a Blueprint node with a connected `RowName` pin is listed as **Dynamic (runtime)**, but the row it uses is unknown)
-- row names stored as plain `Name` or `String` values instead of row handles
-- Blueprint nodes whose DataTable input is connected instead of set directly to the table (the Blueprint itself can still be listed as using the whole table)
-- config files
-- Blueprint component templates and instanced sub-objects
-- assets that the Asset Registry does not list as referencers
-- referencing assets beyond the limit of 500
+- rows that C++ code uses
+- row names that are put together while the game runs. A Blueprint node whose row name comes from another node is listed as **Dynamic (runtime)**
+- row names that are stored as a plain text or name instead of a row handle
+- names in config files
+- changes that are not saved yet
+- under **Outgoing**: references inside objects that belong to a row (instanced objects)
 
-Check these places yourself before you rename or remove rows. See [Row Operations](17_Row_Operations.md#rename-rows) for a rename that updates the row handles it finds.
+Use the result as a strong hint, not as proof that nothing else uses a row. Check these places yourself before you rename or delete rows. To rename a row and update the row handles that use it, see [Rename Rows](17_Row_Operations.md#rename-rows).
 
-Previous: [Balance Analyzer, Calculated Columns, and Conditional Formatting](15_Analyze_And_Calculated_Columns.md) · [Documentation Index](INDEX.md) · Next: [Row Operations](17_Row_Operations.md)
+Previous: [Snapshots and Three-Way Merge](18_Snapshots_And_Three_Way_Merge.md) · [Documentation Index](INDEX.md) · Next: [Balance Analyzer, Calculated Columns, and Colors](15_Analyze_And_Calculated_Columns.md)

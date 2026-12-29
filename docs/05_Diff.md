@@ -1,129 +1,69 @@
-# DataTable Diff and Selective Diff Apply
+# Compare Tables
 
-The **Compare** tab (DataTable Diff) compares two DataTables, reports row-level and field-level differences, and can apply selected differences from one table to the other. It also compares a snapshot with the current table (see [Snapshots and Three-Way Merge](18_Snapshots_And_Three_Way_Merge.md#compare-and-restore)).
+The **Compare** page shows the differences between two tables. You can then copy the differences you choose from one table to the other.
 
-## Run a Comparison
+To compare a table with an older version of itself, use a snapshot. See [Snapshots and Three-Way Merge](18_Snapshots_And_Three_Way_Merge.md#compare-and-restore).
 
-1. Open the **Compare** tab.
-2. Choose table **A** in the first selector (**Select Table A...**).
-3. Choose table **B** in the second selector (**Select Table B...**).
-4. Select **Compare**.
+## Compare Two Tables
 
-Rows are matched by row name. Fields are matched by column name. The summary line shows the number of Added, Modified, Removed, and Unchanged rows.
+1. Open the **Compare** page.
+2. Choose the first table in **Select Table A...** and the second one in **Select Table B...**.
+3. Click **Compare**.
 
-If the two tables use different row structs, the summary starts with **Struct mismatch!** and only fields with the same name are compared. A field that exists in only one of the tables is shown as **(field missing)** on the other side.
+Both lists offer all DataTables of the project. A Data Asset class, a Blueprint class, the actors of a level, or a String Table is in the lists after you have opened it in **Browse**.
 
-## Result Types
+Rows are matched by their names, and values by the names of the columns.
 
-| Result | Meaning |
+| Change | Meaning |
 |---|---|
-| Added | The row exists in table B but not in table A |
-| Modified | The row exists in both tables and one or more fields differ |
-| Removed | The row exists in table A but not in table B |
-| Unchanged | The row and compared fields match |
+| **+ Added** | The row is only in table B |
+| **- Removed** | The row is only in table A |
+| **~ Modified** | The row is in both tables, but a value differs. Every such value has its own line, with **Value A** and **Value B** |
+| **Unchanged** | The row is the same in both tables. These rows are listed when **Show Unchanged** is on |
 
-Modified rows are listed with one line per changed field, with the values from table A (**Value A**) and table B (**Value B**).
-
-## Text Columns Can Show as Modified When the Text Looks the Same
-
-A Text value has a displayed text and, in many projects, a localization identity (a namespace and key, or a string-table reference). Diff compares the stored Text value including this identity. When two rows show the same text but use a different namespace or key, the field is listed as **Modified**. The **Value A** and **Value B** columns show the stored form of the text, so the differing namespace or key is visible there.
-
-This is expected: the rows really differ in their localization identity, even though the displayed text is equal. If you apply such a difference, the Text value is copied together with its identity.
-
-## Search and Filtering
-
-Use the Diff filter field (**Filter by row or field name...**) to narrow the result list. Unchanged rows are included or excluded with **Show Unchanged**.
-
-Filtering changes the visible Diff results; it does not modify either DataTable.
-
-## Navigate Back to Browse
-
-Click a Diff result to return to the corresponding row in **Browse**.
-
-The editor loads the relevant DataTable, selects the row, and scrolls it into view. This allows the difference to be reviewed or edited in the normal Browse workflow.
+- Type in **Filter by row or column name...** to shorten the list.
+- Click a line to go to the row in **Browse**.
 
 ## Selective Diff Apply
 
-Selective Diff Apply copies only the differences you choose from one table into the other. Every apply shows a preview first, changes only the target table, and is one Undo step.
+You can copy single values or whole rows to the other table:
 
-### Select Differences
+1. Check the lines you want. **Select Shown** checks everything in the list, and **Clear Selection** removes all check marks.
+2. Click **Apply n to B...** to make table B like table A, or **Apply n to A...** to make table A like table B.
+3. Look at the preview. It shows the current and the new value of every cell.
+4. Click **Apply (n)**.
 
-Each Added, Modified, or Removed line has a check box in the first column. Unchanged rows have none.
+What happens to a checked line:
 
-- A **Modified** row has one line, and therefore one check box, per changed field. You can apply single fields.
-- An **Added** or **Removed** row has one line for the whole row.
-- **Select Shown** checks every difference currently shown. It respects the filter field and **Show Unchanged**.
-- **Clear Selection** unchecks all differences.
-
-### Choose the Direction
-
-| Button | Effect |
-|---|---|
-| **Apply n to B...** | Make table B like table A for the selected differences |
-| **Apply n to A...** | Make table A like table B for the selected differences |
-
-`n` is the number of selected differences. What happens per difference:
-
-| Selected difference | Apply to B | Apply to A |
+| Line | **Apply to B** | **Apply to A** |
 |---|---|---|
-| Modified field | A's value is copied into B | B's value is copied into A |
-| Removed row (only in A) | The row is added to B as a copy of A's row | The row is removed from A |
-| Added row (only in B) | The row is removed from B | The row is added to A as a copy of B's row |
+| **~ Modified** | Writes the value of A into B | Writes the value of B into A |
+| **- Removed** | Adds the row to B | Removes the row from A |
+| **+ Added** | Removes the row from B | Adds the row to A |
 
-Values are copied exactly from the source table, without a text round trip. Rows are never renamed. New rows are added with the row name they have in the source table.
+- When rows will be removed, the preview has a check box to confirm this.
+- Everything is one Undo step. Press **Ctrl+Z** to take it back.
+- Only the table you apply to is changed. Save it when you are done.
+- When the preview shows **Blocked** values, **Apply** is off. **Reason** says why they do not fit. Turn on **Leave out the … blocked values** to copy everything else, or cancel and remove the check marks of these lines.
 
-### Review the Preview
+In tables of assets, Blueprints, and actors, only values can be copied. A comparison does not create or delete assets.
 
-The preview window (**Apply Differences to B - Preview** or **Apply Differences to A - Preview**) shows:
+### Tables With Different Columns
 
-- the target and source table and the number of selected differences
-- the counts **Targets**, **Will change**, **Unchanged**, **Blocked**, and, when rows are added or removed, **Rows added** and **Rows removed**
-- notes, for example about fields that are left out
-- one line per target with **Row**, **Column**, **Current value**, **New value**, **Status**, and **Reason**. The status is **Will change**, **Unchanged**, **Blocked**, **Will add row**, or **Will remove row**
-- **Show:** buttons to list **All**, only **Changes**, or only **Blocked** entries
+When the two tables use different row structs, the page says *The columns are not the same.* For a column that only one table has, the other side shows **(no such column)**.
 
-Select **Apply (n)** to write the changes, or **Cancel** to close without changing anything. **Apply** is disabled while any entry is blocked.
+Only columns with the same name and the same type can be copied, and no rows can be added.
 
-### Row Removals Need a Separate Confirmation
+### When a Table Changes After the Comparison
 
-When the selection removes rows from the target table, the preview shows a note and a check box: *I understand that n row(s) will be removed from this DataTable (Undo restores them).* **Apply** stays disabled until you check it.
+The page then says *Out of date*. Click **Compare** again. If a checked line has changed in the meantime, nothing is applied and a message tells you.
 
-### Out-of-Date Comparisons Are Refused
+## Text Columns Can Show as Modified When the Text Looks the Same
 
-A comparison describes the tables at the moment you selected **Compare**. When one of the compared tables changes afterwards (an edit, an Undo or Redo, or another apply), the Compare tab shows the banner *Out of date: a compared DataTable changed after this comparison. Press Compare to update it.*
+A text can show an entry of a String Table, or have a translation key that somebody chose. When this differs between the two tables, the line is **~ Modified** although both texts read the same. **Value A** and **Value B** then show the entry or the key. Keys that Unreal made up by itself do not count as a difference.
 
-Apply always compares the two tables again first. If a selected difference changed since the comparison, the preview reports it and nothing is applied, for example: *Row 'Sword' changed since the comparison. Press Compare again before applying; nothing was changed.* The target table is also checked again when you select **Apply**: if it changed after the preview, nothing is written.
+## Export the Differences
 
-### After Applying
+Click **Export...** to save the shown lines as CSV or JSON. See [Export a Comparison](06_Export.md#export-a-comparison).
 
-- The changes are one Undo step. Press **Ctrl+Z** to undo the whole apply.
-- A notification confirms the target table, and the comparison runs again so the list shows the current state.
-- If Browse shows the target table, it reloads to show the stored values.
-- The target DataTable is marked dirty but not saved. Save it through Unreal Engine's normal save workflow.
-
-### Tables with Different Row Structs
-
-When table A and table B use different row structs:
-
-- Only fields that exist in both tables with the same name and the same type are copied. The preview notes that the tables use different row structs.
-- A selected field that is missing in one of the tables, or has a different type there, is blocked in the preview.
-- Rows cannot be added, because a whole row can only be copied between tables with the same row struct. Such entries are blocked.
-
-Because **Apply** is all-or-nothing, clear the blocked entries from the selection and open the preview again.
-
-## Export Diff Results
-
-Use **Export...** to save the Diff results shown in the list as:
-
-- CSV
-- JSON
-
-The default format used by the Diff export dialog is controlled by **Default Export As JSON** in Project Settings.
-
-This exports the Diff results only. To export complete DataTables, use **Export CSV** or **Transfer** > **Batch Export...**. See [Exports, Reports, and Clipboard Data](06_Export.md) for the full export matrix.
-
-## Saving
-
-Diff is a comparison workflow. Applying differences, or editing a DataTable after navigating back to Browse, marks that DataTable dirty but does not automatically save it.
-
-Previous: [Search, Find and Replace, Columns, and Navigation](04_Search_Filter_Sort.md) · [Documentation Index](INDEX.md) · Next: [Exports, Reports, and Clipboard Data](06_Export.md)
+Previous: [Validation and Data Quality Center](12_Validation_And_Data_Quality_Center.md) · [Documentation Index](INDEX.md) · Next: [Snapshots and Three-Way Merge](18_Snapshots_And_Three_Way_Merge.md)

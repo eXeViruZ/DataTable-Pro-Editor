@@ -1,80 +1,70 @@
-# Project Settings
+# Project Settings and Files
 
-DataTable Pro Editor exposes two customer-facing settings pages under **Edit > Project Settings > Plugins**:
+DataTable Pro works without any setup. This page lists its settings and the files it keeps in your project.
 
-| Page | Contents |
-|---|---|
-| **DataTable Pro Editor** | Large-table warning threshold and default Diff export format |
-| **DataTable Pro Validation** | Built-in checks, Unreal Engine Data Validation integration, and validation profiles with their rules |
+The settings are under **Edit > Project Settings > Plugins**, on two pages: **DataTable Pro Editor** and **DataTable Pro Validation**.
 
 ## DataTable Pro Editor
 
-`Edit > Project Settings > Plugins > DataTable Pro Editor`
-
-### Large Table Row Warning Threshold
-
-The large-table warning threshold controls when DataTable Pro Editor warns that the loaded DataTable contains a large number of rows.
-
-- Default: `1000`
-- Minimum: `100`
-
-Lower values show the warning for smaller DataTables. This setting does not block loading or editing.
-
-### Default Export As JSON
-
-**Default Export As JSON** controls the initial format selected by the Diff export dialog.
-
-- `false`: Diff export defaults to CSV
-- `true`: Diff export defaults to JSON
-
-This setting applies only to Diff export. The complete loaded DataTable and the filtered rows export to CSV, an individual row can be copied as CSV, and **Batch Export** chooses its format in its own dialog.
+| Setting | Default | What it does |
+|---|---|---|
+| **Large Table Row Warning Threshold** | `10000` | When you open a table with this many rows or more, a message says that changes can take a moment. It does not block anything. The smallest value is `100` |
+| **Default Export as JSON** | Off | Off: the export of a comparison suggests CSV. On: it suggests JSON. All other exports ask for the format themselves |
 
 ## DataTable Pro Validation
 
-`Edit > Project Settings > Plugins > DataTable Pro Validation`
-
-The settings icon in the **Quality** tab opens this page directly. The settings are saved in `Config/DefaultDataTableProValidation.ini`, so validation profiles can be shared through source control.
-
-| Setting | Default | Description |
+| Setting | Default | What it does |
 |---|---|---|
-| **Built-in Checks** | On | Run the built-in checks: broken row handles and asset references, non-finite numbers, invalid enum values, unknown gameplay tags |
-| **Broken Reference Severity** | Warning | Severity of broken row handles, missing assets, and unregistered gameplay tags |
-| **Run in Data Validation** | On | Run the profile rules when Unreal Engine validates a DataTable. Errors fail the asset |
-| **Include Built-in Checks in Data Validation** | Off | Also report the built-in checks to Unreal Engine's Data Validation |
-| **Profiles** | Empty | Validation profiles: rule sets per row struct, table, or content folder |
+| **Built-in Checks** | On | Looks for broken references, invalid values, and unknown Gameplay Tags |
+| **Broken Reference Severity** | Warning | How serious a broken row handle, a missing asset, or an unknown Gameplay Tag is |
+| **Run in Data Validation** | On | Your own rules also run when Unreal Engine validates an asset |
+| **Include Built-in Checks in Data Validation** | Off | The built-in checks run there too |
+| **Profiles** | Empty | Your own rules |
 
-Changing these settings marks the results in the **Quality** tab as out of date. Select **Recheck** to update them.
+All of them are explained in [Validation and Data Quality Center](12_Validation_And_Data_Quality_Center.md#project-settings-datatable-pro-validation).
 
-The complete reference for profiles, rule kinds, conditions, and column paths is in [Validation and Data Quality Center](12_Validation_And_Data_Quality_Center.md#project-settings-datatable-pro-validation).
+## What Is Remembered for Each Table
 
-## Column Layout Persistence
+DataTable Pro remembers for every table how you arranged it:
 
-Column visibility and layout choices are stored per DataTable through the editor configuration used by the plugin.
+- the widths, the order, and the hidden, pinned, and split columns
+- the columns that you added with **Choose Columns...**
+- calculated columns and formatting rules
 
-Use **Show All** or **Reset Layout** in Browse when a saved layout no longer matches the preferred view. The **Row Name** column remains visible.
+Only you see this layout. It is kept in Unreal's own editor settings on your computer, in the folder `Saved/Config` of the project. The column with the names always starts wide enough for the longest name, up to a limit.
 
-Column widths, the column order, pinned columns, calculated columns, and conditional formatting rules are also part of the saved layout. The width of the **Row Name** column is not saved; each time a table is opened it starts wide enough for the longest row name of the table (up to a limit, longer names end in an ellipsis and show in full as a tooltip). **Reset Layout** restores widths, visibility, and the row struct order and removes pins; it keeps calculated columns and formatting rules.
+The search, the filters, and the sorting are not part of the layout. To keep them, or to give an arrangement to your team, save a [view](14_Saved_Views_Favorites_And_Search.md#saved-views).
 
-Typed column filters and cell ranges are not part of the layout. Typed column filters can be saved in a Saved View together with the search, sort, and columns (see [Saved Views, Column Order, Favorites, and Search](14_Saved_Views_Favorites_And_Search.md)).
+**Columns > Reset Layout** brings back the arrangement that the table had at first. Calculated columns and formatting rules stay.
 
-The workspace files are separate from Project Settings:
+The row height, the statistics below the table, the **Details** area, and **Mark in table** on the **Quality** page are the same for all tables. DataTable Pro remembers them for you as well.
 
-| File | Contents |
-|---|---|
-| `Saved/DataTablePro/Workspace.json` | Your personal views, favorites, and recent tables |
-| `Config/DataTablePro/SharedViews.json` | Project views for the team |
-| `Saved/DataTablePro/Snapshots/` | Snapshot files (see [Snapshots and Three-Way Merge](18_Snapshots_And_Three_Way_Merge.md)) |
-| `Saved/DataTablePro/ImportProfiles/` | Import profiles (see [Import Profiles, Batch Export, and Source Control](19_Import_Profiles_Batch_Export_And_Source_Control.md)) |
+## Files in Your Project
 
-## Saving Settings
+| File or folder | Contents | For the team |
+|---|---|---|
+| `Config/DefaultDataTablePro.ini` | Settings of the page **DataTable Pro Editor** | Yes |
+| `Config/DefaultDataTableProValidation.ini` | Validation settings and rules | Yes |
+| `Config/DataTablePro/SharedViews.json` | Project views and project sheets | Yes |
+| `Saved/DataTablePro/Workspace.json` | Your own views and sheets, favorites, and recent tables | No |
+| `Saved/DataTablePro/ImportProfiles/` | Your import profiles | No |
+| `Saved/DataTablePro/Snapshots/` | Snapshots | No |
+| `Saved/DataTablePro/Export/` | The folder that **Batch Export** suggests | No |
 
-Project Settings are persisted through Unreal Engine's configuration workflow. Validation settings are written to `Config/DefaultDataTableProValidation.ini`. For the **DataTable Pro Editor** page, the exact config file used in a source-controlled project depends on how the setting is changed and saved by the editor.
+- Add the files marked **Yes** to source control, so that everyone in the team has the same rules, views, and sheets.
+- Everybody who shares the rules needs version 2.0. See [Upgrading from 1.3](01_Installation.md#upgrading-from-13).
+- The folder `Saved` is normally not in source control. If you delete it to clean up the project, your snapshots, import profiles, own views, and favorites are gone too. Copy `Saved/DataTablePro` first if you still need them.
 
-## Related Documentation
+Your data itself is only in your assets. They stay normal Unreal assets that work without DataTable Pro.
 
-- [Quick Start and Browse Workflow](02_Browse.md)
-- [Search, Find and Replace, Columns, and Navigation](04_Search_Filter_Sort.md)
-- [Exports, Reports, and Clipboard Data](06_Export.md)
-- [Validation and Data Quality Center](12_Validation_And_Data_Quality_Center.md)
+### Settings Files in a Packaged Game
 
-Previous: [Import Profiles, Batch Export, and Source Control](19_Import_Profiles_Batch_Export_And_Source_Control.md) · [Documentation Index](INDEX.md) · Next: [Changelog](08_Changelog.md)
+When Unreal packages a game, it copies every `.ini` file of the folder `Config` that it does not know, and writes a warning for each one. This also happens with the two settings files of DataTable Pro. The game never reads them. To leave them out, add these lines to `Config/DefaultGame.ini`, with the name of your project folder instead of `MyGame`:
+
+```ini
+[Staging]
++DisallowedConfigFiles=MyGame/Config/DefaultDataTableProValidation.ini
++DisallowedConfigFiles=MyGame/Config/DefaultDataTablePro.ini
+```
+
+Previous: [Balance Analyzer, Calculated Columns, and Colors](15_Analyze_And_Calculated_Columns.md) · [Documentation Index](INDEX.md) · Next: [Changelog](08_Changelog.md)

@@ -1,142 +1,207 @@
 # Quick Start and Browse Workflow
 
-This page leads a new user from opening DataTable Pro Editor to editing and saving a DataTable, and gives an overview of the panel.
+This page takes you from opening DataTable Pro to a changed and saved table. After that it explains the parts of the panel.
 
 ## Quick Start
 
-### 1. Open DataTable Pro Editor
+### 1. Open DataTable Pro
 
-Click the **DataTable Pro** button in the Unreal Editor toolbar.
+Click the DataTable Pro button beside the Play buttons, or choose **Window > DataTable Pro**.
 
-The dockable DataTable Pro panel opens with the project DataTable browser on the left and the tabs **Browse**, **Compare**, **Snapshots**, **Quality**, **Analyze**, **References**, and **Search** on the right.
+The list on the left shows what you can open. The pages on the right are **Browse**, **Compare**, **Snapshots**, **Quality**, **Analyze**, **References**, and **Search**.
 
-### 2. Select a DataTable
+### 2. Open a Table
 
-Select a DataTable in the project browser. The selected asset loads in **Browse** and its rows appear in the table.
+1. Click **DataTables** above the list. The other buttons are **Data Assets**, **Assets**, **Blueprints**, **Level**, and **String Tables**.
+2. Click an entry. Its rows appear in **Browse**.
 
-### 3. Edit a Simple Property
+### 3. Change a Value
 
-1. Click a directly editable cell such as a String, Name, Text, integer, Float, Double, Boolean, or Enum property.
-2. Enter or select the new value.
-3. Confirm the edit.
+1. Click a cell with a number.
+2. Type the new value.
+3. Press **Enter** to write it and go one row down, or **Tab** to write it and go to the next cell.
 
-The DataTable package is marked dirty. The asset is not automatically saved.
+The value is written at once. Press **Ctrl+Z** to undo it.
 
-### 4. Edit a Complex Property
+Check boxes, choice lists, colors, and assets are changed directly in the cell too. See [Editing Values and Rows](03_RowEditor.md).
 
-1. Locate a Struct, Array, Set, Map, Object Reference, Soft Object Reference, Class Reference, or Soft Class Reference column.
-2. Use **Edit...** for the target value.
-3. Change the value through Unreal Engine's built-in property editor.
-4. Confirm the property edit.
+### 4. Change Many Values
 
-Complex values remain visible as compact previews in the main table.
+1. Click the first cell of a number column.
+2. **Shift+click** the last cell. The cells between them are marked.
+3. Type `*1.1` and press **Ctrl+Enter**. All marked values are multiplied by 1.1.
 
-### 5. Select Rows or a Cell Range
+This is one Undo step. See [Calculate in a Cell](11_Spreadsheet_Editing.md#calculate-in-a-cell).
 
-- Use **Ctrl+Click** to add or remove individual rows from the selection.
-- Use **Shift+Click** on a row to select a continuous row range.
-- Click a data cell, then **Shift+Click** another data cell to select the rectangular cell range between them. The size of the range is shown as `rows × columns cells` next to the row counters.
+### 5. Copy and Paste With a Spreadsheet
 
-### 6. Copy and Paste Cells
+1. Mark cells and press **Ctrl+C**.
+2. Paste them into Excel or Google Sheets, change them there, and copy them again.
+3. Click the first target cell in DataTable Pro and press **Ctrl+V**.
+4. Check the preview. It shows the current and the new value of every cell, and says why a value does not fit.
+5. Click **Paste (n)** to write the values, or **Cancel** to change nothing.
 
-1. Select a cell range and press **Ctrl+C**. The cells are copied as tab-separated text, the plain clipboard format that spreadsheet applications read and write.
-2. Copy cells in your spreadsheet application.
-3. Click the start cell in DataTable Pro and press **Ctrl+V**.
-4. Review the preview. It shows the current and the new value of every target cell and blocks values that do not fit the column type.
-5. Select **Paste** (the button shows the number of changes, for example **Paste (12)**) to write all values as one Undo step, or **Cancel** to change nothing.
+See [Spreadsheet Editing](11_Spreadsheet_Editing.md).
 
-See [Spreadsheet Editing](11_Spreadsheet_Editing.md) for ranges, Paste Special, Fill Down, Fill Right, and Clear Cells.
+### 6. Check the Table
 
-### 7. Validate the Table
+Click **Validate** in the toolbar. The **Quality** page lists what the built-in checks and the rules of your project find. Double-click a finding to go to its cell. A check never changes data. See [Validation and Data Quality Center](12_Validation_And_Data_Quality_Center.md).
 
-Select **Validate** in the Browse toolbar. The **Quality** tab opens and lists the findings of the built-in checks and of your project's validation profiles. Double-click a finding to jump to the cell. Validation never changes data. See [Validation and Data Quality Center](12_Validation_And_Data_Quality_Center.md).
+### 7. Save
 
-### 8. Try Filters, Statistics, Bulk Edit, and Export Filtered
+Press **Ctrl+S**, or click **Save** in the toolbar. Nothing is saved before you do that.
 
-1. Open the drop-down arrow in a column header and apply a filter, for example a number `>=` a value.
-2. Select **Statistics** to see Count, Min, Max, Sum, and Average of a numeric column for the filtered rows.
-3. Select **Bulk Edit** to change a numeric column for the selected, filtered, or all rows. A preview is shown before **Apply**, and **Ctrl+Z** undoes the whole change.
-4. Select **Export Filtered** to save the filtered rows as CSV.
+## The List on the Left
 
-See [Column Filters, Bulk Edit, Filtered Export, and Statistics](10_Filters_Bulk_Edit_And_Statistics.md) for details.
+Six buttons choose what the list shows:
 
-### 9. Save the DataTable
+| Button | The list shows | Opens |
+|---|---|---|
+| **DataTables** | All DataTables of the project, with row struct and number of rows | The rows of the DataTable |
+| **Data Assets** | The Data Asset classes, with the number of assets | All assets of the class. See [Data Assets and Other Assets](20_Data_Assets_And_Other_Assets.md) |
+| **Assets** | All other asset types, for example meshes, textures, materials, and sounds | All assets of the type. See [Data Assets and Other Assets](20_Data_Assets_And_Other_Assets.md#other-assets) |
+| **Blueprints** | The parent classes of the Blueprints in the project | All Blueprints made from the class. See [Blueprints and Components](21_Blueprints_And_Components.md) |
+| **Level** | The classes of the actors in the open level | All actors of the class. See [Level and Running Game](22_Level_And_Running_Game.md) |
+| **String Tables** | The String Tables of the project | The keys and texts. See [String Tables and Translations](23_String_Tables_And_Translations.md) |
 
-Save through Unreal Engine's normal workflow, for example with **Ctrl+S** or the editor's standard save commands.
+The list contains the content of your project and of the plugins in your project folder. Content of the engine is not listed.
 
-## Project Browser
+Three more buttons show a selection of these entries:
 
-The project browser provides a project-wide list of DataTable assets with the columns **DataTable**, **Row Struct**, and **Rows**. Select an entry to load it into Browse. Double-click an entry to open the DataTable in Unreal Engine's own DataTable editor.
+- **Favorites**: what you marked with the star in the list.
+- **Recent**: what you opened last.
+- **Saved**: saved sheets, which are tables, classes, or groups of assets together with a view. See [Saved Sheets](14_Saved_Views_Favorites_And_Search.md#saved-sheets).
 
-Use the browser search field (**Search DataTables...**) to narrow the asset list by name. The large-table warning appears when the loaded row count exceeds the configured threshold.
+The search field above the list finds entries by name.
 
-Click the star next to a DataTable to mark it as a favorite. The toggles **All**, **Favorites**, and **Recent** next to the search field show all DataTables, only your favorites, or the DataTables you opened last. See [Saved Views, Column Order, Favorites, and Search](14_Saved_Views_Favorites_And_Search.md#favorites-and-recent-datatables).
+Double-click a DataTable or a String Table to open it in Unreal's own editor. Right-click it for the same command, **Open in Unreal's Table Editor**.
 
-The list also defines the scope **DataTables in the list** in the Data Quality Center, so you can validate exactly the tables that match the browser search.
+To get more room for the table, click the arrow beside the page tabs. It hides the list and shows it again.
 
-## Tabs
+When a class has many assets that are not loaded yet, DataTable Pro asks before it loads them.
 
-| Tab | Use it to |
+## Several Tables in One View
+
+You can show the rows of several DataTables or String Tables together, for example to balance the weapons of three tables side by side.
+
+1. Click the first table in the list.
+2. **Ctrl+click** more tables, or **Shift+click** to select all tables in between.
+3. Click **Open n Tables in One View** under the list.
+
+You can also select the tables in the Content Browser, right-click, and choose **Edit in DataTable Pro**.
+
+- The view shows the columns that all these tables have, with the same name and the same type. A message names the columns that are left out.
+- An extra column shows which table a row comes from.
+- A change goes to the table the row belongs to.
+- To add, rename, move, or delete rows, open the single table. The view follows.
+- Composite DataTables cannot be part of such a view. Open their parent tables instead.
+
+## Open From the Content Browser or the Level
+
+Right-click an asset in the Content Browser:
+
+| Entry | Opens |
 |---|---|
-| **Browse** | Inspect, edit, add, duplicate, delete, rename, search, sort, filter, fill, paste, import, and export DataTable rows |
-| **Compare** | Compare two DataTables, inspect Added, Modified, Removed, and Unchanged rows, and apply selected differences to either table. See [DataTable Diff and Selective Diff Apply](05_Diff.md) |
-| **Snapshots** | Create labeled snapshots of the table shown in Browse, compare and restore them, and run a three-way merge. See [Snapshots and Three-Way Merge](18_Snapshots_And_Three_Way_Merge.md) |
-| **Quality** | The Data Quality Center: validate one, the listed, or all DataTables and review the findings. See [Validation and Data Quality Center](12_Validation_And_Data_Quality_Center.md) |
-| **Analyze** | The Balance Analyzer: statistics, histogram, outliers, and column comparison of the table shown in Browse. See [Balance Analyzer, Calculated Columns, and Conditional Formatting](15_Analyze_And_Calculated_Columns.md) |
-| **References** | See what the table's rows point to and which DataTables, Blueprints, and assets reference its rows. See [References](16_References.md) |
-| **Search** | Search text in row names and cell values across DataTables. See [Saved Views, Column Order, Favorites, and Search](14_Saved_Views_Favorites_And_Search.md#search-across-datatables) |
+| **Edit in DataTable Pro** | The table. For one Data Asset: all assets of its class, and the view goes to this asset. For several selected assets: exactly these assets |
+| **Edit All '…' Blueprints in DataTable Pro** | All Blueprints made from the same parent class |
+| **Edit All '…' Assets in DataTable Pro** | All assets of the same type |
+| **Always Open Tables in DataTable Pro** | Turns on that a double-click on a DataTable or String Table opens it in DataTable Pro. It is off at first |
+| **Open in Unreal's Table Editor** | Unreal's own editor, once. This entry is shown while tables open in DataTable Pro |
+
+Right-click actors in the level or in the Outliner for **Edit in DataTable Pro** and **Edit All '…' Actors in DataTable Pro**.
+
+## Pages
+
+| Page | Use it to |
+|---|---|
+| **Browse** | See and edit the table |
+| **Compare** | Compare two tables and copy selected differences. See [Compare Tables](05_Diff.md) |
+| **Snapshots** | Keep copies of a table, restore values, and merge two versions. See [Snapshots and Three-Way Merge](18_Snapshots_And_Three_Way_Merge.md) |
+| **Quality** | Check one table, the tables in the list, or the whole project. See [Validation and Data Quality Center](12_Validation_And_Data_Quality_Center.md) |
+| **Analyze** | See statistics, a histogram, and outliers. See [Balance Analyzer, Calculated Columns, and Colors](15_Analyze_And_Calculated_Columns.md) |
+| **References** | See what a row points to and what uses it. See [References](16_References.md) |
+| **Search** | Search a text in many DataTables. See [Search Across DataTables](14_Saved_Views_Favorites_And_Search.md#search-across-datatables) |
 
 ## Browse Toolbar
 
-The first toolbar row holds the actions on rows and cells:
+The first line works on the table, its rows, and its cells:
 
-| Control | Action |
+| Button | What it does |
 |---|---|
-| **Add Row** | Add a new row with default values (**Ctrl+N**) |
-| **Duplicate** | Duplicate the selected row or rows (**Ctrl+D**) |
-| **Rows** | Create several rows, rename selected rows, move rows in the table order, and find duplicate rows. See [Row Operations](17_Row_Operations.md) |
-| **Delete** | Delete the selected row or rows (**Delete**) |
-| **Cells** | Spreadsheet cell operations: Copy Cells, Copy Cells with Column Names, Paste Cells..., Paste Special..., Fill Down..., Fill Right..., Clear Cells..., and End Cell Range |
-| **Bulk Edit** | Set, add, subtract, or multiply a numeric column with a preview |
-| **Import...** | Merge rows from a CSV, TSV, or DataTable JSON file into this DataTable with a preview. See [Import and Merge](13_Import_And_Merge.md) |
-| **Export** | **Export CSV** exports all rows of the loaded DataTable; **Export Filtered** exports only the rows that match the current search and column filters. See [Export](06_Export.md) |
-| **Transfer** | Import profiles, batch export, and the source-control state of this DataTable. See [Import Profiles, Batch Export, and Source Control](19_Import_Profiles_Batch_Export_And_Source_Control.md) |
-| **Validate** | Check this DataTable and show the results in the **Quality** tab |
+| **Save** | Saves the table. For assets, Blueprints, and actors it shows how many files have unsaved changes, and saves them all |
+| **Add Row** | Adds a row with default values. The button is called **Add Asset**, **Add Blueprint**, or **Add Actor** in tables of these |
+| **Duplicate** | Copies the selected rows |
+| **Rows** | Creates several rows, renames, copies, pastes, and moves rows, creates Data Assets from rows, and finds duplicates. See [Row Operations](17_Row_Operations.md) |
+| **Delete** | Deletes the selected rows |
+| **Cells** | Copies, pastes, fills, and clears cells, and adds or removes list elements. See [Spreadsheet Editing](11_Spreadsheet_Editing.md) |
+| **Bulk Edit** | Sets, adds to, subtracts from, or multiplies a number column. See [Bulk Edit](10_Filters_Bulk_Edit_And_Statistics.md#bulk-edit) |
+| **Import...** | Reads an Excel, CSV, TSV, or JSON file into the table. See [Import and Merge](13_Import_And_Merge.md) |
+| **Export** | Writes all rows or the filtered rows to an Excel, CSV, TSV, or JSON file. See [Exports, Reports, and Clipboard Data](06_Export.md) |
+| **Transfer** | Imports from the clipboard or a link, import profiles, batch export, and source control. See [Import Profiles, Batch Export, and Source Control](19_Import_Profiles_Batch_Export_And_Source_Control.md) |
+| **Validate** | Checks the table and opens the **Quality** page |
 
-When the panel is too narrow for all of them, the actions that do not fit move into an overflow menu at the end of the toolbar.
+Some buttons appear only for some kinds of tables:
 
-The second row holds the search field and the view controls:
+| Button | Shown for | What it does |
+|---|---|---|
+| **Open Asset** | Assets, Blueprints, String Tables | Opens the selected assets, or the String Table, in their own editor |
+| **Parent Tables** | Composite DataTables | Opens the parent tables together |
+| **Compile** | Blueprints | Compiles the Blueprints that changed. See [Compile](21_Blueprints_And_Components.md#compile) |
+| **Focus**, **Sync Selection**, **Running Game**, **n Game Changes** | Actors | See [Level and Running Game](22_Level_And_Running_Game.md) |
+| **Metadata** | String Tables | Adds or removes a metadata column. See [Metadata](23_String_Tables_And_Translations.md#metadata) |
 
-| Control | Action |
+The second line controls what you see:
+
+| Control | What it does |
 |---|---|
-| Search field and **All Columns** | Search the rows, in all columns or in one column. See [Search, Find and Replace, Columns, and Navigation](04_Search_Filter_Sort.md) |
-| **Statistics** | Show or hide the numeric statistics bar |
-| **Views** | Save, apply, and manage Saved Views. The button shows the name of the applied view. See [Saved Views, Column Order, Favorites, and Search](14_Saved_Views_Favorites_And_Search.md) |
-| **Columns** | Show or hide columns, **Show All**, **Reset Layout**, **Calculated Columns...**, **Conditional Formatting...**, and **Arrange and Pin** |
-| Reload icon | Reload rows from disk (tooltip: *Reload rows from disk*) |
+| **Search rows...** and **All Columns** | Searches the rows, in all columns or in one. See [Search, Find and Replace, Columns, and Navigation](04_Search_Filter_Sort.md) |
+| **Statistics** | Shows count, minimum, maximum, sum, and average of a number column |
+| **Views** | Applies and saves views. The button shows the name of the view that is applied. See [Saved Views](14_Saved_Views_Favorites_And_Search.md#saved-views) |
+| **Details** | Shows all values of the selected rows beside the table. See [The Details Area](03_RowEditor.md#the-details-area) |
+| **Columns** | Shows, hides, moves, and splits columns, sets the row height, and opens calculated columns and formatting rules |
+| Reload icon | Reads the rows again, for example after another tool changed them |
+| Help icon | Lists the keyboard shortcuts, and opens the documentation and the support page |
 
-In a narrow panel the view controls move to their own line below the search field, so the search field keeps its width; controls that still do not fit move into the overflow menu at the end of that line.
+When the panel is too narrow, the buttons that do not fit move into a menu at the end of the toolbar.
 
-The status bar below the grid shows the row counters: the total `N rows`, `N of M shown` while a search or filter is active, `N selected`, and the cell range size such as `3 × 2 cells`.
+## Status Line
 
-## Scrolling the Grid
+The line below the table shows:
+
+- the number of rows, or `n of m rows` while a search or a filter is active
+- the number of selected rows, or the size of the marked cells, for example `3 × 2 cells`
+- for marked cells with numbers: their count, minimum, maximum, sum, and average
+- for a cell with a finding of the last check: what is wrong
+- for a changed cell: the value it had when the table was opened, for example *Damage was 20*
+
+*Read-only* appears for a composite DataTable.
+
+## Row Height and Pictures
+
+Choose **Columns** and then a row height:
+
+| Row height | Shows |
+|---|---|
+| **Compact** | One line per row |
+| **Medium, with previews** | A picture of every asset, and up to three lines of a text |
+| **Large, with previews** | Large pictures with the name below, and long texts |
+
+Medium and large rows also show a picture beside the name of assets, Blueprints, and actors. See [Pictures](20_Data_Assets_And_Other_Assets.md#pictures).
+
+## Composite DataTables
+
+A composite DataTable gets its rows from its parent tables. DataTable Pro shows it, but does not change it. Click **Parent Tables** to open the parent tables together and edit the rows there.
+
+## Scrolling
 
 - The mouse wheel scrolls the rows.
-- Hold **Shift** and turn the mouse wheel to scroll the columns sideways. The **Row Name** stays visible at the left edge of the grid.
-
-## Manual Refresh
-
-Use the refresh icon when the loaded DataTable or its source data changed outside the current DataTable Pro workflow. Refresh reloads the table view; save pending changes before refreshing when necessary.
-
-## Expected Result
-
-After completing the Quick Start, the chosen value is changed in the DataTable, the package is marked dirty, and the saved asset retains the change after reloading.
+- **Shift** and the mouse wheel scroll the columns. The first column with the row names stays in view.
 
 ## Next Steps
 
-- Review detailed editing and row operations in [Property Editing and Row Workflows](03_RowEditor.md).
-- Learn search, replacement, columns, and navigation in [Search, Find and Replace, Columns, and Navigation](04_Search_Filter_Sort.md).
-- Work with cell ranges in [Spreadsheet Editing](11_Spreadsheet_Editing.md).
-- See clipboard troubleshooting in [Troubleshooting, FAQ, and Limitations](09_Troubleshooting_And_FAQ.md).
+- [Editing Values and Rows](03_RowEditor.md)
+- [Spreadsheet Editing](11_Spreadsheet_Editing.md)
+- [Search, Find and Replace, Columns, and Navigation](04_Search_Filter_Sort.md)
+- [Troubleshooting and FAQ](09_Troubleshooting_And_FAQ.md)
 
-Previous: [Installation](01_Installation.md) · [Documentation Index](INDEX.md) · Next: [Property Editing and Row Workflows](03_RowEditor.md)
+Previous: [Installation](01_Installation.md) · [Documentation Index](INDEX.md) · Next: [Data Assets and Other Assets](20_Data_Assets_And_Other_Assets.md)

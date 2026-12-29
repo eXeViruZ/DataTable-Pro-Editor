@@ -1,112 +1,132 @@
 # Row Operations
 
-The **Rows** menu in the Browse toolbar creates several rows at once, renames selected rows with a preview, moves rows in the table order, and finds duplicate rows. The same entries are available in the row context menu under **Row Operations**, and **Rename Rows...** is also in the context menu directly.
+This page explains how to create, copy, rename, and move several rows at once, make Data Assets of them, and find duplicates. All commands are under **Rows** in the toolbar. You also find them in the context menu of a row, under **Row Operations**.
 
-**Create Rows** and **Rename Rows** show a preview first. When you confirm, DataTable Pro checks the preview again against the live DataTable and refuses if anything changed (*The table changed since the preview*). Every row operation that changes the table is one Undo step. The DataTable is marked dirty but not saved.
+To add or delete single rows, see [Add, Copy, Rename, and Delete Rows](03_RowEditor.md#add-copy-rename-and-delete-rows).
 
-Row operations are not available for composite DataTables, because their rows come from their parent tables. Edit the parent tables instead.
+A composite DataTable has no rows of its own. Change its parent tables instead.
 
 ## Create Rows
 
-1. Load a DataTable in **Browse**. Select a row first if the new rows should copy it or follow it.
-2. Open **Rows** > **Create Rows...**.
+1. To copy a row, or to insert the new rows after it, select that row first.
+2. Choose **Rows > Create Rows...**.
 3. Set the names:
 
-| Field | Description |
+| Field | Meaning |
 |---|---|
-| **Prefix** | Text before the number, for example `Enemy_` |
-| **Number** > **Start** | The first number |
-| **Number** > **Step** | The difference between two numbers |
-| **Number** > **Digits** | The minimum number of digits; shorter numbers get leading zeros (3 becomes `001`). 0 means no padding |
-| **Next Free Number** | Start after the highest number the table already uses with this prefix and suffix |
-| **Suffix** | Optional text after the number |
-| **Rows** | How many rows to create (1 to 1,000) |
+| **Prefix** | The text before the number, for example `Enemy_` |
+| **Start** | The first number |
+| **Step** | The difference between two numbers |
+| **Digits** | The least number of digits. With 3, the number 1 becomes `001`. 0 adds no zeros |
+| **Next Free Number** | Starts after the highest number that the table already uses with this prefix and suffix |
+| **Suffix** | The text after the number |
+| **Rows** | How many rows to create, up to 1,000 |
 
-4. Choose the **Values**: **Row struct defaults**, or **Copy of** the selected row (the selected row is the template).
-5. Choose the **Position**: **At the end**, or **After** the selected row.
-6. Check the preview. It lists every new name with **OK** or the reason why the name cannot be used, for example *A row with this name already exists.*
-7. Select **Create n Row(s)**.
+4. Choose the **Values**: **Row struct defaults**, or a copy of the selected row.
+5. Choose the **Position**: **At the end**, or after the selected row.
+6. Check the names in the list. A name that cannot be used is marked with the reason.
+7. Click **Create … Rows**.
 
-The new rows are selected. If some of them are hidden by the search or filters, the notification says so. Press **Ctrl+Z** to undo the whole creation.
+The new rows are selected. **Ctrl+Z** removes all of them.
+
+## Copy and Paste Rows
+
+You can copy complete rows into another table, or into a spreadsheet and back.
+
+1. Click beside a row name to select the row. Use **Ctrl+click** and **Shift+click** for more rows.
+2. Press **Ctrl+C**, or choose **Rows > Copy Selected Rows**. All columns are copied, also hidden ones.
+3. Open the other table.
+4. Press **Ctrl+V**, or choose **Rows > Paste Rows...**.
+5. Check the preview and click **Paste**.
+
+- Rows are matched by name. A row that the table has already is updated. In a DataTable or String Table, the others are added.
+- Columns are matched by name. Columns that the other table does not have are listed as *Not imported*.
+- Between tables with the same row struct, the values are copied exactly.
+- When you paste rows into the table they come from, you get copies with new names.
+- Lines from a spreadsheet work too. The first line must have the column names, and one column the row names. See [Tables With Headings](11_Spreadsheet_Editing.md#tables-with-headings).
+
+A table of assets does not get new rows this way. To create an asset for each line, use [Import and Merge](13_Import_And_Merge.md#create-data-assets-from-rows).
 
 ## Rename Rows
 
-1. Select the rows to rename in **Browse**.
-2. Open **Rows** > **Rename Selected Rows...**, or right-click and choose **Rename Rows...**.
-3. Choose the mode:
+To rename a single row, click its name, change it, and press **Enter**. To rename several rows:
 
-| Mode | Fields |
+1. Select the rows.
+2. Press **F2**, or choose **Rows > Rename Selected Rows...**.
+3. Choose how:
+
+| Mode | What it does |
 |---|---|
-| **Find and Replace** | **Find**, **Replace with** (may be empty), **Match case**. Every occurrence of the text in the selected row names is replaced |
-| **Prefix / Suffix** | **Add prefix**, **Add suffix** |
-| **Renumber** | **Prefix**, **Number** (**Start**, **Step**, **Digits**), **Suffix**. The selected rows get new numbered names in their current order |
+| **Find and Replace** | Replaces a text in every name. **Replace with** may be empty |
+| **Prefix / Suffix** | Adds a text before or after every name |
+| **Renumber** | Gives the rows new numbered names, in the order that the table shows |
 
-4. Check the preview: *Preview: n row(s) renamed, n unchanged, n with a problem*, with every old and new name.
-5. Optionally search the references (see below).
-6. Select **Rename n Row(s)**, or **Rename n Row(s) and Update n Handle(s)** when row handles will be updated.
+4. Check the list with the old and new names.
+5. If other assets use these rows, click **Find References** and see [Update Row Handles in DataTables](#update-row-handles-in-datatables).
+6. Click **Rename … Rows**.
 
-The renamed rows keep their position in the table. The rename is one Undo step.
+The rows keep their place in the table. The whole renaming is one Undo step.
 
 ### What a Rename Allows
 
-- **Swaps and cycles.** Two rows can exchange their names in one step (`A` becomes `B` and `B` becomes `A`).
-- **Case-only changes.** `sword` can become `Sword`.
-- **Checks before writing.** A new name that is empty, too long, `None`, or contains characters that are not allowed in row names is refused. A name that another row keeps, or that two rows would both get, is refused (*A row named ... already exists.*, *Two rows would both be named ...*). While any name has a problem, the rename is disabled.
+- Two rows can swap their names in one step.
+- You can change only upper and lower case, for example `sword` to `Sword`.
+- A name that is empty, too long, already taken, or has characters that are not allowed is marked in the list. As long as there is one, you cannot rename.
 
 ### Update Row Handles in DataTables
 
-Without a reference search, row handles that point to a renamed row would point to a missing row afterwards. The dialog says so.
+Other tables and assets find a row by its name. When you rename it, they still have the old name.
 
-1. In the section **References to the renamed rows**, select **Find References**. DataTable Pro asks the Asset Registry which assets reference the table and inspects them (read-only, at most 500 assets). **Cancel Search** stops the search; the results are then incomplete.
-2. The result says how many row handles in how many DataTables can be updated and how many references need manual follow-up.
-3. Keep **Update row handles in DataTables (same Undo step)** on to point the listed row handles at the new names. The list shows each handle as `Table : Row . Path` and `old -> new`.
-4. Rename. Each listed handle is checked again right before the rename. If any of them changed, nothing is renamed and a message asks you to search the references again.
+1. In the rename window, click **Find References**. DataTable Pro looks through the assets that use the table, up to 500 of them.
+2. Keep **Update row handles in DataTables (same Undo step)** on. The list shows every row handle with its old and new name.
+3. Rename the rows. The row handles in the list get the new names.
 
-Only row handles stored in DataTable rows are updated. Row handles inside set elements or map keys, and row handles in composite DataTables, are not changed; they are listed for manual follow-up.
-
-If you turn the option off, the found row handles stay unchanged, and the result notification says how many now point at old names.
+When you rename a single row in the table and other assets use the table, a message appears with the button **Update References...**. It opens the same search. You can rename several rows first and then click it once.
 
 ### Manual Follow-Up
 
-Everything else that was found is listed under **Manual follow-up (never changed automatically)**: Blueprint nodes and Blueprint defaults, other assets, and nodes that choose the row at runtime. Select **Copy List** to copy the list.
+DataTable Pro changes only row handles in DataTables. It lists everything else it finds, for example Blueprint nodes and default values, so that you can change these yourself. **Copy List** copies the list.
 
-DataTable Pro never rewrites:
+The search cannot find rows that are named in C++ code, in config files, or in names that are put together while the game runs. See [What the Scan Cannot Find](16_References.md#what-the-scan-cannot-find).
 
-- Blueprint pins and nodes
-- names in `Name` or `String` values
-- C++ code
-- config files
+For keys of a String Table, see [Keys That Are in Use](23_String_Tables_And_Translations.md#keys-that-are-in-use).
 
-The reference search is a static scan of saved assets and can miss references (see [References](16_References.md#what-the-scan-cannot-find)). After a rename, check these places yourself.
+### Rename Assets, Blueprints, and Actors
+
+The same window renames assets, Blueprints, and actors.
+
+- **Assets and Blueprints** are renamed as in the Content Browser: assets that use them are updated and may be saved with them. This cannot be undone.
+- **Actors** get the new name in the Outliner. Several actors can have the same name.
 
 ## Move Rows in the Table Order
 
-These entries change the row order stored in the DataTable:
+Drag the selected rows with the handle that appears at the end of the row name while the pointer is on the row. Near the upper and lower edge, the table scrolls.
 
-| Entry | Action |
+Or use the menu **Rows**:
+
+| Entry | What it does |
 |---|---|
-| **Move Up  (Alt+Up)** | Move the selected rows one place up |
-| **Move Down  (Alt+Down)** | Move the selected rows one place down |
-| **Move to Top** | Move the selected rows to the top, keeping their order |
-| **Move to Bottom** | Move the selected rows to the bottom, keeping their order |
-| **Store Sorted Order in Table** | Rewrite the table's row order to match the current column sort |
+| **Move Up  (Alt+Up)**, **Move Down  (Alt+Down)** | Moves the selected rows one place |
+| **Move to Top**, **Move to Bottom** | Moves the selected rows to the start or the end |
+| **Store Sorted Order in Table** | Stores the order in which the table is sorted at the moment |
 
-- Moving needs the table order on screen: no column sort and no rows hidden by the search or filters. Otherwise the entries are disabled; their tooltips name the requirement. Clear the sort and the filters first. **Alt+Up** and **Alt+Down** work while keyboard focus is in the table.
-- **Store Sorted Order in Table** needs a column sort and no hidden rows.
-- Each move is one Undo step.
+To move rows, the table must show its real order: end the sorting, and clear the search and the filters. For **Store Sorted Order in Table**, sort by a column first. Every move is one Undo step.
+
+Assets, Blueprints, actors, and the rows of several tables in one view have no order of their own that you could change.
+
+## Create Data Assets From Rows
+
+**Rows > Create Data Assets from Rows** makes a Data Asset of every selected row, or updates the assets that exist already. See [Create Data Assets From Rows](13_Import_And_Merge.md#create-data-assets-from-rows).
 
 ## Find Duplicate Rows
 
-**Rows** > **Find Duplicate Rows...** lists rows whose values are identical. It only reads; nothing is deleted.
+1. Choose **Rows > Find Duplicate Rows...**.
+2. Choose **Compare all columns**, or **Compare chosen columns** and turn on the columns.
+3. Check the groups. Double-click a row to see it in the table.
+4. Click **Select Duplicates (Keep First)** to select every row of a group except the first one, or **Select All in Groups** to select all of them.
 
-1. Choose **Compare all columns** (texts are also compared by their localization identity) or **Compare chosen columns** and check the columns.
-2. Read the summary: *n group(s) of identical rows; n row(s) beyond the first of each group*, or *No duplicate rows.*
-3. Review the groups. The first row of each group is marked **(first)**. Double-click a row to close the dialog and show the row in Browse.
-4. Optionally close the dialog and select rows in Browse:
-   - **Select Duplicates (Keep First)** selects every row of each group except the first one.
-   - **Select All in Groups** selects every row of every group.
-5. **Copy Report** copies the groups as text. **Close** closes the dialog without selecting anything.
+Nothing is deleted. To remove the duplicates, check the selection and press **Ctrl** and **-**.
 
-To remove duplicates, select them with **Select Duplicates (Keep First)**, check the selection, and use **Delete** as usual.
+**Copy Report** copies the groups as text.
 
-Previous: [References](16_References.md) · [Documentation Index](INDEX.md) · Next: [Snapshots and Three-Way Merge](18_Snapshots_And_Three_Way_Merge.md)
+Previous: [Column Filters, Bulk Edit, and Statistics](10_Filters_Bulk_Edit_And_Statistics.md) · [Documentation Index](INDEX.md) · Next: [Saved Views, Saved Sheets, Favorites, and Search](14_Saved_Views_Favorites_And_Search.md)
